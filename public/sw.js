@@ -1,7 +1,7 @@
 // Garde l'appli disponible hors ligne. Réseau d'abord, cache en secours.
 // Les appels /api ne passent jamais par le cache.
-const C = "carnet-shell-v2";
-const SHELL = ["/", "/index.html", "/jsQR.js", "/icon-180.png", "/manifest.webmanifest"];
+const C = "carnet-shell-v3";
+const SHELL = ["/", "/index.html", "/jsQR.js", "/icon-180.png", "/manifest.webmanifest", "/fonts/rye.woff2", "/fonts/special-elite.woff2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
