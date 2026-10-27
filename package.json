@@ -1,0 +1,16 @@
+{
+  "name": "carnet",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Carnet : notes, moyenne générale, emploi du temps et devoirs Pronote, pour iPhone (web-app).",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "CARNET_MOCK=1 node dev/server.js",
+    "dev:real": "node dev/server.js",
+    "test": "CARNET_MOCK_FILE=/tmp/carnet-test.json node dev/test.js"
+  },
+  "dependencies": {
+    "pawnote": "1.6.2"
+  }
+}
