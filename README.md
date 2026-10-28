@@ -13,7 +13,7 @@ iPhone (Carnet)  ──jeton──▶  ton serveur Vercel (Paris)  ──▶  Pr
 
 - Le **jeton** remplace ton mot de passe. Il est gardé **uniquement sur ton téléphone**.
 - Le serveur ne stocke rien : à chaque actualisation il se connecte, récupère les données et renvoie un **nouveau jeton** (Pronote invalide l'ancien).
-- Le code de connexion à Pronote vient de [Pawnote](https://github.com/LiterateInk/Pawnote.js) (GPL-3.0), la bibliothèque qu'utilise aussi Papillon.
+- Le code de connexion à Pronote vient de [Pawnote] 1.6.2, avec 4 corrections pour Pronote 2026 recopiées de Pawnote-LTS (voir `dev/patch-pawnote.mjs`, qui régénère `lib/pawnote-2026.mjs`). Pawnote(https://github.com/LiterateInk/Pawnote.js) (GPL-3.0), la bibliothèque qu'utilise aussi Papillon.
 
 ## Mise en ligne (gratuite, faisable sur iPhone)
 
