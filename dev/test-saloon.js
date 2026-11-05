@@ -15,9 +15,19 @@ function run(reduced){
   return {context,scene,click,advance,sounds,stops,current:()=>current,pumps:()=>pumps,restored:()=>restored};
 }
 const normal=run(false);normal.click();normal.click();assert.deepEqual(normal.sounds,["door"],"double taps do not restart entrance");
-normal.advance(2100);assert.equal(normal.scene.classList.contains("arrived"),false,"black interval before portrait");
-normal.advance(250);assert.ok(normal.scene.classList.contains("arrived"));assert.deepEqual(normal.sounds,["door","fire"]);
-normal.click(true);normal.advance(420);assert.equal(normal.current(),null);assert.equal(normal.pumps(),1);assert.equal(normal.restored(),1);assert.deepEqual(normal.stops,["intro"]);
+normal.advance(1600);assert.equal(normal.scene.classList.contains("arrived"),false,"black interval before portrait");
+normal.advance(200);assert.ok(normal.scene.classList.contains("arrived"));assert.deepEqual(normal.sounds,["door"]);
+normal.click();normal.click();assert.deepEqual(normal.sounds,["door"],"summary dialogue stays silent");
+normal.click(true);normal.advance(420);assert.equal(normal.current(),null);assert.equal(normal.pumps(),1);assert.equal(normal.restored(),1);assert.deepEqual(normal.stops,["intro","intro"]);
 const skipped=run(false);skipped.click();skipped.click(true);skipped.advance(3000);assert.equal(skipped.current(),null);assert.deepEqual(skipped.sounds,["door"],"no late reveal or sound after skip");
 const quiet=run(true);quiet.click();quiet.advance(0);assert.ok(quiet.scene.classList.contains("arrived"),"reduced motion skips the door animation delay");
 console.log("✓ entrance timing, black interval, repeated taps, skip cleanup and reduced motion");
+let navigation;const soundCalls=[],stopCalls=[];
+const start=html.indexOf('document.addEventListener("click",function(e){\n  if(!isWest())return;');
+const end=html.indexOf('},true);',start)+8;
+vm.runInNewContext(html.slice(start,end),{document:{addEventListener:(n,f)=>navigation=f},isWest:()=>true,actx(){},cur:"notes",foley:{stop:()=>stopCalls.push(true)},sfx:k=>soundCalls.push(k)});
+function target(attrs){return {disabled:false,getAttribute:k=>attrs[k]??null,hasAttribute:k=>k in attrs,closest:()=>null}}
+navigation({target:{closest:()=>target({"data-tab":"accueil"})}});
+assert.equal(soundCalls.length,0,"returning home is silent");assert.equal(stopCalls.length,1,"returning home cancels a previous sound");
+navigation({target:{closest:()=>target({"data-journal-step":"1"})}});
+assert.deepEqual(soundCalls,["page"],"notebook page requests paper recording");

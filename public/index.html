@@ -557,7 +557,7 @@ function openCustomize(){
     '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"western":"none",[["none","Classique"],["western","Far West"]])+'</div>'+
     (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
-      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Portes, pas, cuir, pages, crayon, pièces et feu de bois. Le son démarre après un geste ; règle son volume avec celui de ton appareil.</div></div>'+
+      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Grincement discret et froissement de papier. Le résumé du compagnon et le retour à l’accueil restent silencieux. Le volume suit celui de ton appareil.</div></div>'+
       '<div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-act="west-intro">Revoir l\'intro</button><button class="btn ghost" data-act="west-test">Tester une note</button></div>'+
       '<div class="note" style="margin:0 4px 14px">Le Far West a ses propres couleurs. Repasse en « Classique » pour choisir thème, accent et carte.</div>':"")+
     (west?"":'<div class="field"><label>Thème</label><div class="seg" style="margin:0">'+[["dark","Sombre"],["black","Noir"],["light","Clair"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(mode===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>'+
@@ -719,7 +719,7 @@ function showReaction(ev){
     var stamp={top:"MORT OU VIF",good:"BEAU TIR",ok:"ÇA PASSE",low:"À REVOIR",none:""}[kind];
     html='<div class="gcardbig">'+(ev.rec?starSvg():"")+'<div class="gs">'+esc(s)+'</div><div class="gv num">'+(v===null?esc(g.status||"–"):fnum(g.v)+'<small>/'+fnum(g.out)+'</small>')+'</div><div class="gt">'+esc(g.title)+'</div>'+
       (stamp?'<div class="stamp">'+stamp+'</div>':"")+(kind==="top"?HOLE:"")+'</div>'+sayHtml(line)+'<button class="next">Continuer</button>';
-    fx=function(f){if(kind==="top"){sfx("shot",f);if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){sfx("wind",f);fxTumble()}else sfx("coin",f);if(ev.rec)setTimeout(function(){sfx("star",f)},380)};
+    fx=function(f){if(kind==="top"){sfx("star",f);if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){fxTumble()}else sfx("coin",f);if(ev.rec&&kind!=="top")setTimeout(function(){sfx("star",f)},380)};
   } else if(ev.type==="ach"){
     html='<div class="gcardbig"><div class="gs">Tableau de chasse</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
     fx=function(f){sfx("star",f)};
@@ -760,7 +760,7 @@ function introLines(){
 function showIntro(){
   introOn=true;var w=W();w.lastIntro=iso(today0());save();
   var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Le saloon");
-  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"><div class="saloon-set"><div class="saloon-void"></div><div class="saloon-leaf left"></div><div class="saloon-leaf right"></div></div></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
+  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"><div class="saloon-set"></div></div><div class="sign">CARNET</div><button class="tap">RETROUVER MON COMPAGNON</button>'+
     '<button class="skip">Passer</button><div class="talk"><div class="bubble"><b class="who">'+esc(w.name)+'</b><span class="tx"></span></div><button class="next">Suite</button></div>';
   document.body.appendChild(el);
   var previousFocus=document.activeElement;el.querySelector(".tap").focus();
@@ -777,9 +777,9 @@ function showIntro(){
   }
   el.addEventListener("click",function(e){
     if(e.target.closest(".skip")){actx();close();return}
-    if(!el.classList.contains("open")){actx();sfx("door",true,"intro");el.classList.add("open");el.querySelector(".skip").focus();opening=setTimeout(function(){opening=null;el.classList.add("arrived");sfx("fire",false,"intro");step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2350);return}
+    if(!el.classList.contains("open")){actx();sfx("door",true,"intro");el.classList.add("open");el.querySelector(".skip").focus();opening=setTimeout(function(){opening=null;foley.stop("intro");el.classList.add("arrived");step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1800);return}
     if(opening)return;
-    sfx("page",false,"intro");step();
+    step();
   });
 }
 
@@ -822,7 +822,7 @@ function playStory(id){
   var ep=CarnetChronicles.episodes.find(function(x){return x.id===id}),st=storyState();
   if(!ep||!st.unlocked[id]||lorePlaying)return;
   var character=CarnetWest.characters.find(function(c){return c.id===ep.who}),previous=document.activeElement;
-  closeSheet();lorePlaying=true;sfx("story",false,"story");
+  closeSheet();lorePlaying=true;
   var box=document.createElement("section"),step=0;
   box.className="chronicle-scene";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",ep.title);
   box.innerHTML='<img class="chronicle-portrait" src="western/'+character.image+'" alt=""><div class="cinema-shade"></div><button class="cinema-skip">Passer</button><div class="cinema-copy"><span class="west-kicker">'+esc(character.name)+' · Chapitre '+ep.chapter+'</span><h2>'+esc(ep.title)+'</h2><p class="cinema-line" aria-live="polite"></p><div class="cinema-bottom"><span class="cinema-count"></span><button class="cinema-next">Suite →</button></div></div>';
@@ -830,7 +830,7 @@ function playStory(id){
   var next=box.querySelector(".cinema-next"),skip=box.querySelector(".cinema-skip");
   function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au carnet":"Suite →"}
   function finish(){foley.stop("story");st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
-  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else{sfx("page",false,"story");paint()}});
+  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else paint()});
   skip.addEventListener("click",finish);
   box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();finish()}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===next?skip:next).focus()}});
   paint();next.focus();
@@ -1452,11 +1452,11 @@ document.addEventListener("click",function(e){
   var action=target.getAttribute("data-act"),tab=target.getAttribute("data-tab"),kind=null;
   if(target.hasAttribute("data-wsound")||target.closest(".scene,.chronicle-scene"))return;
   if(target.hasAttribute("data-pack")){if(target.getAttribute("data-pack")!=="western")foley.stop();return}
-  if(tab&&tab!==cur)kind={accueil:"wind",notes:"page",edt:"steps",devoirs:"book",viesco:"stamp"}[tab];
+  if(tab==="accueil"){foley.stop();return}
+  if(tab&&tab!==cur)kind={notes:"page",edt:"page",viesco:"stamp"}[tab];
   else if(target.hasAttribute("data-hw"))kind="pencil";
   else if(target.hasAttribute("data-journal-step")||target.hasAttribute("data-day")||target.hasAttribute("data-week")||target.hasAttribute("data-grade")||target.hasAttribute("data-subj")||target.hasAttribute("data-period"))kind="page";
-  else if(target.hasAttribute("data-companion"))kind="spurs";
-  else if(action)kind={"journal-open":"book","journal-close":"close","journal-today":"page","journal-undo":"pencil",stories:"book",crew:"spurs","west-line":"fire",trophies:"coin",close:"close",settings:"book",customize:"page","add-hw":"pencil","add-grade":"pencil"}[action];
+  else if(action)kind={"journal-open":"book","journal-close":"close","journal-today":"page","journal-undo":"pencil",stories:"book",trophies:"coin","add-hw":"pencil","add-grade":"pencil"}[action];
   if(kind)sfx(kind);
 },true);
 

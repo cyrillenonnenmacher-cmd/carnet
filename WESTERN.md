@@ -1,5 +1,15 @@
 # Carnet — Les dernières lueurs
 
+## Transition et sons discrets — version 5
+
+L'entrée avance doucement vers la photographie complète du saloon (zoom de 20 %), puis devient noire à 1,5 s. Le compagnon apparaît à 1,8 s. Les battants découpés et les pas sont retirés. Le mouvement est supprimé en mode animations réduites.
+
+Le grincement et les pages utilisent désormais des enregistrements de DenisChardonnet / BigSoundBank, servis localement, filtrés et adoucis. Crédits et sources dans public/audio/CREDITS.md. Le résumé du compagnon, les dialogues et le retour à l'accueil sont silencieux. Les sons percussifs et les coups de feu sont retirés ; les quelques confirmations restantes ont une attaque plus douce et un niveau faible. Une nouvelle page remplace le froissement précédent. Un fichier absent ou trop lent ne produit aucun son retardé ni substitut synthétique.
+
+Les histoires restent accessibles manuellement sur l'accueil via « Le journal des compagnons », avec sélection des chapitres déjà débloqués et relecture. Le déblocage saisonnier et la proposition automatique d'une nouvelle scène sont conservés.
+
+Tests : lecture des enregistrements simulée, échec de chargement, annulation, mode muet, silence des dialogues et du retour à l'accueil, déclenchement du papier, passage au noir et réduction des animations. Le rendu et l'écoute sur iPhone restent à apprécier sur la Preview.
+
 ## Cadrages, portes et bruitages — version 4
 
 Les cinq fonds sont affichés entièrement, avec des marges sombres adaptées au format de l'écran. Les portraits d'accueil, de sélection et des scènes utilisent également un cadrage sans découpe ; les textes d'accueil passent sous la photo. Le zoom progressif des chroniques est retiré.
