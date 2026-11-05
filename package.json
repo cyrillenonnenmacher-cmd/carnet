@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "CARNET_MOCK=1 node dev/server.js",
     "dev:real": "node dev/server.js",
-    "test": "CARNET_MOCK_FILE=/tmp/carnet-test.json node dev/test.js && node dev/test-western.js && node dev/test-chronicles.js",
+    "test": "CARNET_MOCK_FILE=/tmp/carnet-test.json node dev/test.js && node dev/test-western.js && node dev/test-chronicles.js && node dev/test-foley.js && node dev/test-saloon.js",
     "patch": "node dev/patch-pawnote.mjs"
   },
   "dependencies": {

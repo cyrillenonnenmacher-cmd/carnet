@@ -1,5 +1,15 @@
 # Carnet — Les dernières lueurs
 
+## Cadrages, portes et bruitages — version 4
+
+Les cinq fonds sont affichés entièrement, avec des marges sombres adaptées au format de l'écran. Les portraits d'accueil, de sélection et des scènes utilisent également un cadrage sans découpe ; les textes d'accueil passent sous la photo. Le zoom progressif des chroniques est retiré.
+
+La façade du saloon garde son cadrage complet et reste immobile. Deux battants séparés, découpés en CSS dans la même photographie, pivotent sur leurs charnières devant une ouverture sombre. La façade disparaît après 2,05 secondes ; le compagnon commence à apparaître à 2,35 secondes, après un bref passage au noir. Le bouton Passer fonctionne pendant toute l'entrée et annule les temporisations et les sons. Le mode de réduction des animations supprime l'attente.
+
+Quinze bruitages synthétisés localement : portes et charnières, pas sur le bois, cuir, fermeture du carnet, pages, crayon, tampon, éperons, pièces, récompense, entrée de récit, feu, vent, souffle et coup de feu. Les sons correspondent aux gestes et aux scènes, sans boucle permanente. Un gain général modéré, un compresseur et une limite de superposition évitent les pointes. Aucun son avant un premier geste, coupure immédiate à la désactivation ou quand l'onglet devient invisible, libération des nœuds audio après lecture. Le volume suit celui de l'appareil ; le comportement du commutateur silencieux iOS n'est pas garanti.
+
+`npm test` vérifie aussi les 15 sons avec une simulation Web Audio, l'activation par geste, les annulations, le mode muet, l'onglet masqué et le nettoyage audio. Les tests de l'entrée couvrent le passage au noir, les doubles clics, Passer et les animations réduites. Ces tests ne valident pas la qualité sonore ni le rendu graphique réel. Les navigateurs Playwright sont indisponibles ici : comparer la Preview sur PC et sur Safari iPhone, écouter à volume modéré et vérifier les portes, le son coupé et la sortie de scène avant fusion.
+
 ## Chroniques et carnets — version 3
 
 - Douze épisodes originaux : quatre pour le Veilleur (la lettre à son frère), quatre pour Rose (les cartes de sa mère), quatre pour Elias (le convoi de novembre). Les trois histoires se rejoignent. Scènes illustrées animées légèrement, avec dialogues à avancer, bouton Passer, navigation clavier et relecture dans « Le journal des compagnons ».

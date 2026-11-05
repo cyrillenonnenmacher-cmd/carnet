@@ -13,7 +13,7 @@ const context={console,Date,Math,URL,Promise,
   location:{hash:"",protocol:"http:"},history:{replaceState(){}},navigator:{},addEventListener(){},scrollTo(){},matchMedia:()=>({matches:true})
 };
 context.window=context;vm.createContext(context);
-for(const file of ["western.js","chronicles.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
+for(const file of ["western.js","chronicles.js","foley.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
 const C=context.CarnetChronicles;
 assert.equal(C.schoolYear("2027-08-31"),2026);
 assert.equal(C.schoolYear("2027-09-01"),2027);

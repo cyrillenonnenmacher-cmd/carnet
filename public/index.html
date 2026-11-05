@@ -329,6 +329,7 @@ body.western #dust{display:block}
 <link rel="stylesheet" href="western.css">
 <script src="western.js"></script>
 <script src="chronicles.js"></script>
+<script src="foley.js"></script>
 <link rel="stylesheet" href="chronicles.css">
 </head>
 <body>
@@ -556,7 +557,7 @@ function openCustomize(){
     '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"western":"none",[["none","Classique"],["western","Far West"]])+'</div>'+
     (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
-      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Coups de feu, pièces, vent… Normalement muets quand ton iPhone est en mode silencieux.</div></div>'+
+      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Portes, pas, cuir, pages, crayon, pièces et feu de bois. Le son démarre après un geste ; règle son volume avec celui de ton appareil.</div></div>'+
       '<div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-act="west-intro">Revoir l\'intro</button><button class="btn ghost" data-act="west-test">Tester une note</button></div>'+
       '<div class="note" style="margin:0 4px 14px">Le Far West a ses propres couleurs. Repasse en « Classique » pour choisir thème, accent et carte.</div>':"")+
     (west?"":'<div class="field"><label>Thème</label><div class="seg" style="margin:0">'+[["dark","Sombre"],["black","Noir"],["light","Clair"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(mode===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>'+
@@ -639,28 +640,10 @@ function achTest(){
   return r;
 }
 
-/* --- bruitages fabriqués par le code (aucun fichier) --- */
-var ACX=null;
-function actx(){try{if(!ACX){var C=window.AudioContext||window.webkitAudioContext;if(C)ACX=new C()}if(ACX&&ACX.state==="suspended")ACX.resume()}catch(e){}return ACX}
-function noiseBuf(c,dur){var b=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-function tone(c,fq,start,dur,vol,type){var o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=fq;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(vol,start+.008);g.gain.exponentialRampToValueAtTime(.001,start+dur);o.connect(g);g.connect(c.destination);o.start(start);o.stop(start+dur+.05)}
-function sfx(kind,force){
-  if(!W().sound||!ACX||ACX.state==="closed"||(ACX.state!=="running"&&!force))return;var c=ACX,t=c.currentTime;
-  try{
-    if(kind==="shot"){
-      var n=c.createBufferSource();n.buffer=noiseBuf(c,.7);var f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(260,t+.45);
-      var g=c.createGain();g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);
-      var o=c.createOscillator();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(38,t+.25);var g2=c.createGain();g2.gain.setValueAtTime(.9,t);g2.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g2);g2.connect(c.destination);o.start(t);o.stop(t+.32);
-    } else if(kind==="coin"){tone(c,1760,t,.3,.22);tone(c,2637,t+.08,.4,.2)}
-    else if(kind==="star"){[523,659,784,1047].forEach(function(fq,i){tone(c,fq,t+i*.09,.4,.18,"triangle")})}
-    else if(kind==="whoosh"||kind==="wind"){
-      var n2=c.createBufferSource(),len=kind==="wind"?2.4:.9;n2.buffer=noiseBuf(c,len);var bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=kind==="wind"?.7:1.2;
-      bp.frequency.setValueAtTime(kind==="wind"?250:320,t);bp.frequency.exponentialRampToValueAtTime(kind==="wind"?700:1800,t+len*.7);
-      var g3=c.createGain();g3.gain.setValueAtTime(0,t);g3.gain.linearRampToValueAtTime(kind==="wind"?.18:.32,t+len*.25);g3.gain.exponentialRampToValueAtTime(.001,t+len);
-      n2.connect(bp);bp.connect(g3);g3.connect(c.destination);n2.start(t);
-    }
-  }catch(e){}
-}
+/* --- bruitages contextuels : activés uniquement après un geste --- */
+var foley=CarnetFoley.create(function(){return isWest()&&W().sound});
+function actx(){return foley.unlock()}
+function sfx(kind,force,group){foley.play(kind,group)}
 
 /* --- poussière qui vole --- */
 var dustRAF=null;
@@ -777,13 +760,13 @@ function introLines(){
 function showIntro(){
   introOn=true;var w=W();w.lastIntro=iso(today0());save();
   var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Le saloon");
-  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
+  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"><div class="saloon-set"><div class="saloon-void"></div><div class="saloon-leaf left"></div><div class="saloon-leaf right"></div></div></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
     '<button class="skip">Passer</button><div class="talk"><div class="bubble"><b class="who">'+esc(w.name)+'</b><span class="tx"></span></div><button class="next">Suite</button></div>';
   document.body.appendChild(el);
   var previousFocus=document.activeElement;el.querySelector(".tap").focus();
   var tx=el.querySelector(".tx"),nb=el.querySelector(".next"),i=-1,typing=null,opening=null,closed=false,full="";
-  el.addEventListener("keydown",function(e){if(e.key==="Escape"){close();return}if(e.key==="Tab"){var nodes=el.classList.contains("open")?[el.querySelector(".skip"),nb]:[el.querySelector(".skip"),el.querySelector(".tap")];e.preventDefault();nodes[document.activeElement===nodes[0]?1:0].focus()}});
-  function close(){if(closed)return;closed=true;clearTimeout(opening);clearInterval(typing);if(previousFocus&&previousFocus.focus)previousFocus.focus();el.style.transition="opacity .4s";el.style.opacity="0";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);introOn=false;pump()},420)}
+  el.addEventListener("keydown",function(e){if(e.key==="Escape"){close();return}if(e.key==="Tab"){var skip=el.querySelector(".skip"),nodes=el.classList.contains("arrived")?[skip,nb]:el.classList.contains("open")?[skip]:[skip,el.querySelector(".tap")];e.preventDefault();nodes[(nodes.indexOf(document.activeElement)+1)%nodes.length].focus()}});
+  function close(){if(closed)return;closed=true;clearTimeout(opening);clearInterval(typing);foley.stop("intro");if(previousFocus&&previousFocus.focus)previousFocus.focus();el.style.transition="opacity .4s";el.style.opacity="0";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);introOn=false;pump()},420)}
   function step(){
     if(closed)return;
     if(typing){clearInterval(typing);typing=null;tx.textContent=full;return}
@@ -794,9 +777,9 @@ function showIntro(){
   }
   el.addEventListener("click",function(e){
     if(e.target.closest(".skip")){actx();close();return}
-    if(!el.classList.contains("open")){actx();sfx("whoosh",true);el.classList.add("open");opening=setTimeout(function(){opening=null;step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1150);return}
+    if(!el.classList.contains("open")){actx();sfx("door",true,"intro");el.classList.add("open");el.querySelector(".skip").focus();opening=setTimeout(function(){opening=null;el.classList.add("arrived");sfx("fire",false,"intro");step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2350);return}
     if(opening)return;
-    step();
+    sfx("page",false,"intro");step();
   });
 }
 
@@ -839,15 +822,15 @@ function playStory(id){
   var ep=CarnetChronicles.episodes.find(function(x){return x.id===id}),st=storyState();
   if(!ep||!st.unlocked[id]||lorePlaying)return;
   var character=CarnetWest.characters.find(function(c){return c.id===ep.who}),previous=document.activeElement;
-  closeSheet();lorePlaying=true;
+  closeSheet();lorePlaying=true;sfx("story",false,"story");
   var box=document.createElement("section"),step=0;
   box.className="chronicle-scene";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",ep.title);
   box.innerHTML='<img class="chronicle-portrait" src="western/'+character.image+'" alt=""><div class="cinema-shade"></div><button class="cinema-skip">Passer</button><div class="cinema-copy"><span class="west-kicker">'+esc(character.name)+' · Chapitre '+ep.chapter+'</span><h2>'+esc(ep.title)+'</h2><p class="cinema-line" aria-live="polite"></p><div class="cinema-bottom"><span class="cinema-count"></span><button class="cinema-next">Suite →</button></div></div>';
   document.body.appendChild(box);
   var next=box.querySelector(".cinema-next"),skip=box.querySelector(".cinema-skip");
   function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au carnet":"Suite →"}
-  function finish(){st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
-  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else paint()});
+  function finish(){foley.stop("story");st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
+  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else{sfx("page",false,"story");paint()}});
   skip.addEventListener("click",finish);
   box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();finish()}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===next?skip:next).focus()}});
   paint();next.focus();
@@ -1462,6 +1445,22 @@ function toggleHw(id){
 }
 
 document.addEventListener("click",function(e){
+  if(!isWest())return;
+  var target=e.target.closest("button,[data-hw],[data-tab],[data-grade],[data-subj]");
+  if(!target||target.disabled)return;
+  actx();
+  var action=target.getAttribute("data-act"),tab=target.getAttribute("data-tab"),kind=null;
+  if(target.hasAttribute("data-wsound")||target.closest(".scene,.chronicle-scene"))return;
+  if(target.hasAttribute("data-pack")){if(target.getAttribute("data-pack")!=="western")foley.stop();return}
+  if(tab&&tab!==cur)kind={accueil:"wind",notes:"page",edt:"steps",devoirs:"book",viesco:"stamp"}[tab];
+  else if(target.hasAttribute("data-hw"))kind="pencil";
+  else if(target.hasAttribute("data-journal-step")||target.hasAttribute("data-day")||target.hasAttribute("data-week")||target.hasAttribute("data-grade")||target.hasAttribute("data-subj")||target.hasAttribute("data-period"))kind="page";
+  else if(target.hasAttribute("data-companion"))kind="spurs";
+  else if(action)kind={"journal-open":"book","journal-close":"close","journal-today":"page","journal-undo":"pencil",stories:"book",crew:"spurs","west-line":"fire",trophies:"coin",close:"close",settings:"book",customize:"page","add-hw":"pencil","add-grade":"pencil"}[action];
+  if(kind)sfx(kind);
+},true);
+
+document.addEventListener("click",function(e){
   var story=e.target.closest("[data-story]");if(story){playStory(story.getAttribute("data-story"));return}
   var page=e.target.closest("[data-journal-step]");if(page){moveJournal(+page.getAttribute("data-journal-step"));return}
   var cp=e.target.closest("[data-companion]");
@@ -1471,7 +1470,7 @@ document.addEventListener("click",function(e){
     if((v=tl.getAttribute("data-pack"))){var ww=W();if(v==="western"&&!isWest())ww.seen=null;setTheme("pack",v);renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wname"))){W().name=v;save();renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wintro"))){W().intro=v;save();openCustomize();return}
-    if((v=tl.getAttribute("data-wsound"))){W().sound=v==="on";save();if(v==="on"){actx();sfx("coin",true)}openCustomize();return}
+    if((v=tl.getAttribute("data-wsound"))){W().sound=v==="on";save();if(v==="on"){actx();sfx("coin",true)}else foley.stop();openCustomize();return}
     if((v=tl.getAttribute("data-th")))setTheme("mode",v);
     else if((v=tl.getAttribute("data-accent")))setTheme("acc",v);
     else if((v=tl.getAttribute("data-hero")))setTheme("hero",v);
