@@ -1,9 +1,14 @@
-/* Local recordings for door/paper; quiet, rounded feedback for other actions. */
+/* Short paper recordings, exclusively for the homework notebook. */
 (function(){
   "use strict";
   function create(enabled){
-    var ctx=null,master=null,ready=null,activated=false,generation=0,groups={},voices=[],last={},raw={},decoded={};
-    var files={door:"audio/door-creak.mp3",page:"audio/paper-turn.mp3"};
+    var ctx=null,master=null,ready=null,activated=false,generation=0,groups={},voices=[],last={},raw={},decoded={},bag=[],previous=null;
+    var files={a:"audio/page-1.mp3",b:"audio/page-2.mp3",c:"audio/page-3.mp3"};
+    function nextPaper(){
+      if(!bag.length){bag=Object.keys(files);for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=bag[i];bag[i]=bag[j];bag[j]=v}
+        if(bag[bag.length-1]===previous){var first=bag[0];bag[0]=bag[bag.length-1];bag[bag.length-1]=first}}
+      previous=bag.pop();return previous;
+    }
     function allowed(){return enabled()&&document.visibilityState!=="hidden"}
     function preload(){
       if(typeof fetch!=="function")return;
@@ -34,40 +39,24 @@
     }
     function voice(source,nodes,start,duration,group){
       var v={source:source,nodes:nodes,group:group,clean:function(){var i=voices.indexOf(v);if(i<0)return;voices.splice(i,1);[source].concat(nodes).forEach(function(n){try{n.disconnect()}catch(e){}})}};
-      source.onended=v.clean;voices.push(v);source.start(start);source.stop(start+duration+.025);
+      source.onended=v.clean;voices.push(v);source.start(start);source.stop(start+duration);
     }
-    function envelope(start,duration,volume){var g=ctx.createGain();g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(volume,start+Math.min(.07,duration/3));g.gain.exponentialRampToValueAtTime(.0001,start+duration);g.connect(master);return g}
-    function tone(f,start,duration,volume,group){var o=ctx.createOscillator(),g=envelope(start,duration,volume);o.type="sine";o.frequency.value=f;o.connect(g);voice(o,[g],start,duration,group)}
-    function rustle(start,duration,volume,freq,group){
-      var b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=b.getChannelData(0);
-      for(var i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-      var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=envelope(start,duration,volume);
-      s.buffer=b;f.type="bandpass";f.Q.value=.6;f.frequency.value=freq;s.connect(f);f.connect(g);voice(s,[f,g],start,duration,group);
-    }
-    function synth(kind,group){
-      var t=ctx.currentTime+.01;
-      if(kind==="pencil")rustle(t,.32,.07,1800,group);
-      else if(kind==="stamp")rustle(t,.23,.06,450,group);
-      else if(kind==="coin"){tone(880,t,.45,.035,group);tone(1320,t+.1,.4,.018,group)}
-      else if(kind==="star"){[392,523,659].forEach(function(f,i){tone(f,t+i*.14,.65,.04,group)})}
-    }
-    function recording(b,kind,group){
-      var s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.01;
-      s.buffer=b;g.gain.value=kind==="book"?.65:kind==="close"?.45:1;
-      s.connect(g);g.connect(master);voice(s,[g],t,b.duration,group);
+    function recording(b,group){
+      var s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.01,duration=Math.min(b.duration,.95);
+      s.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.8,t+.02);
+      g.gain.setValueAtTime(.8,t+Math.max(.02,duration-.07));g.gain.linearRampToValueAtTime(0,t+duration);
+      s.connect(g);g.connect(master);voice(s,[g],t,duration,group);
     }
     function play(kind,group){
-      if(!allowed()||!activated||!ctx||ctx.state==="closed")return;
-      var key=kind==="door"?"door":["page","book","close"].indexOf(kind)>=0?"page":null;
-      if(!key&&["pencil","stamp","coin","star"].indexOf(kind)<0)return;
-      group=group||"ui";
+      if(kind!=="page"||!allowed()||!activated||!ctx||ctx.state==="closed")return;
+      group="notebook";
       var now=ctx.currentTime;if(last[kind]!==undefined&&now-last[kind]<.12)return;last[kind]=now;
-      if(key)stop(group);
+      stop(group);var key=nextPaper();
       var token=generation,groupToken=groups[group]||0,requested=Date.now();
-      Promise.resolve(ready).then(function(){return key?buffer(key):null}).then(function(b){
+      Promise.resolve(ready).then(function(){return buffer(key)}).then(function(b){
         if(token!==generation||groupToken!==(groups[group]||0)||!allowed()||ctx.state!=="running"||Date.now()-requested>350||voices.length>16)return;
         // Failed/late samples stay silent instead of producing a delayed substitute.
-        try{if(key){if(b)recording(b,kind,group)}else synth(kind,group)}catch(e){stop(group)}
+        try{if(b)recording(b,group)}catch(e){stop(group)}
       }).catch(function(){});
     }
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")stop()});

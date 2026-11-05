@@ -40,7 +40,7 @@ let script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const boot=script.lastIndexOf("\napplyTheme();\n");
 assert.ok(boot>0);
 script=script.slice(0,boot)+`
-window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,
+window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderEdt:renderEdt,mergePronoteData:mergePronoteData,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,
 today:function(){return iso(today0())},tomorrow:function(){return iso(addDays(today0(),1))},
 openJournal:function(day){journalOpen=true;journalDay=day;renderHw()},
 day:function(){return journalDay},model:function(){return M}};
@@ -82,3 +82,26 @@ for(const who of context.CarnetWest.characters)assert.ok(fs.existsSync(new URL("
 const sw=fs.readFileSync(new URL("../public/sw.js",import.meta.url),"utf8");
 for(const match of sw.matchAll(/"(\/[^"]*)"/g)){if(match[1]!=="/"&&!match[1].startsWith("/api/"))assert.ok(fs.existsSync(new URL("../public"+match[1],import.meta.url)),"cache asset exists: "+match[1])}
 console.log("✓ 12 chapters, seasonal/result unlocks, replay state, account separation, daily pages, completion/undo and pending Pronote actions");
+
+const previous={...S.pro.data,lessons:[{start:today+"T08:00",end:today+"T09:00",subj:"Cours enregistré"}],lessonsRange:{from:today,to:tomorrow}};
+const failed={...previous,lessons:[],homework:[],notebook:null,errors:[{part:"emploi du temps"},{part:"devoirs"},{part:"vie scolaire"}]};
+S.pro.data=app.mergePronoteData(previous,failed);
+assert.equal(S.pro.data.lessons,previous.lessons);
+assert.equal(S.pro.data.homework,previous.homework);
+assert.equal(app.mergePronoteData(previous,{...failed,errors:[]}).lessons.length,0,"a successful empty result clears old courses");
+assert.equal(previous.errors,undefined,"merging does not mutate old data");
+app.buildModel();app.renderEdt();app.openJournal(today);
+assert.match(element("hw-list").innerHTML,/Chargement impossible/);
+assert.match(element("hw-list").innerHTML,/dernières données/);
+assert.match(element("hw-list").innerHTML,/Devoir Pronote/);
+assert.match(element("edt-list").innerHTML,/Cours enregistré/);
+assert.match(element("edt-list").innerHTML,/Chargement impossible/);
+S.pro.data=failed;app.buildModel();app.renderEdt();app.openJournal(today);app.renderVieSco();
+assert.match(element("edt-list").innerHTML,/Chargement impossible/);
+assert.ok(!element("edt-list").innerHTML.includes("Pas de cours"));
+assert.equal(element("hw-count").textContent,"Chargement incomplet");
+assert.match(element("vs-body").innerHTML,/Chargement impossible/);
+S.pro.data={...failed,errors:[],availability:{lessons:false,homework:false,notebook:false}};
+app.buildModel();app.renderEdt();app.openJournal(today);app.renderVieSco();
+for(const id of ["edt-list","hw-list","vs-body"])assert.match(element(id).innerHTML,/ne rend pas cette rubrique accessible/);
+console.log("✓ section errors, unavailable sections and preservation of previously loaded data");

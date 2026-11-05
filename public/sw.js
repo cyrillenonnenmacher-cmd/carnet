@@ -1,9 +1,9 @@
 // Garde l'appli disponible hors ligne. Réseau d'abord, cache en secours.
 // Les appels /api ne passent jamais par le cache.
-const C = "carnet-shell-v8-soft-recordings";
+const C = "carnet-shell-v9-paper-pronote";
 const SHELL = ["/", "/index.html", "/jsQR.js", "/icon-180.png", "/manifest.webmanifest", "/fonts/rye.woff2", "/fonts/special-elite.woff2"];
 SHELL.push("/foley.js");
-SHELL.push("/audio/door-creak.mp3", "/audio/paper-turn.mp3");
+SHELL.push("/audio/page-1.mp3", "/audio/page-2.mp3", "/audio/page-3.mp3");
 SHELL.push("/western.css", "/western.js", "/chronicles.js", "/chronicles.css", "/western/veilleur-v3.webp", "/western/rose-v3.webp", "/western/elias-v3.webp", "/western/saloon-v2.webp", "/western/village.webp", "/western/notes.webp", "/western/edt.webp", "/western/devoirs.webp", "/western/sheriff.webp", "/western/paper.webp", "/icon-192.png", "/icon-512.png");
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

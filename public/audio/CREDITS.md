@@ -8,3 +8,5 @@ Both source recordings are by **DenisChardonnet**, distributed by BigSoundBank /
 Adaptations: mono MP3 at 96 kbps, high/low-pass filtering, gentle compression, level adjustment, fade-in and fade-out. No external audio requests during app use; both files are served locally and cached for offline playback.
 
 License details: https://bigsoundbank.com/licenses.html
+
+Current playback: `page-1.mp3`, `page-2.mp3`, `page-3.mp3` are three different short extracts of sound 0362, with slight tempo adjustments, filtering, compression and fades (0.65–0.71 s). The older door and paper files are retained as unused assets and are no longer preloaded or played.

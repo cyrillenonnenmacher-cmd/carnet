@@ -1,5 +1,13 @@
 # Carnet — Les dernières lueurs
 
+## Papier bref et collecte Pronote — version 6
+
+Seules l’ouverture et la navigation des pages du carnet de devoirs produisent un son. Trois extraits de papier de 0,65 à 0,71 seconde alternent sans répétition immédiate. Tous les onglets, l’intro, les dialogues, les notes, les récompenses et les cases à cocher restent silencieux. Une navigation annule le son précédent.
+
+La collecte utilise désormais `user.authorizations.tabs` pour reconnaître les rubriques cours et devoirs : `userResource.tabs` décrit les rubriques organisées par période et pouvait omettre ces deux rubriques, même autorisées. Les erreurs partielles apparaissent dans la rubrique concernée et préservent les dernières données disponibles pendant une actualisation. Le carnet signale également les dates hors de la période chargée.
+
+Validation : collecte avec des autorisations réalistes, rubriques non autorisées, erreurs partielles, préservation des données, états vides, audio simulé (durée maximale, variété, annulation), navigation silencieuse et mesures ffprobe des fichiers audio. Aucune vérification sur le compte Pronote réel ; actualiser depuis l’app pour confirmer la récupération.
+
 ## Transition et sons discrets — version 5
 
 L'entrée avance doucement vers la photographie complète du saloon (zoom de 20 %), puis devient noire à 1,5 s. Le compagnon apparaît à 1,8 s. Les battants découpés et les pas sont retirés. Le mouvement est supprimé en mode animations réduites.

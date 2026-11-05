@@ -557,7 +557,7 @@ function openCustomize(){
     '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"western":"none",[["none","Classique"],["western","Far West"]])+'</div>'+
     (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
-      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Grincement discret et froissement de papier. Le résumé du compagnon et le retour à l’accueil restent silencieux. Le volume suit celui de ton appareil.</div></div>'+
+      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Uniquement les pages du carnet : trois froissements de papier de moins d’une seconde. Les onglets et les dialogues restent silencieux. Le volume suit celui de ton appareil.</div></div>'+
       '<div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-act="west-intro">Revoir l\'intro</button><button class="btn ghost" data-act="west-test">Tester une note</button></div>'+
       '<div class="note" style="margin:0 4px 14px">Le Far West a ses propres couleurs. Repasse en « Classique » pour choisir thème, accent et carte.</div>':"")+
     (west?"":'<div class="field"><label>Thème</label><div class="seg" style="margin:0">'+[["dark","Sombre"],["black","Noir"],["light","Clair"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(mode===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>'+
@@ -719,10 +719,10 @@ function showReaction(ev){
     var stamp={top:"MORT OU VIF",good:"BEAU TIR",ok:"ÇA PASSE",low:"À REVOIR",none:""}[kind];
     html='<div class="gcardbig">'+(ev.rec?starSvg():"")+'<div class="gs">'+esc(s)+'</div><div class="gv num">'+(v===null?esc(g.status||"–"):fnum(g.v)+'<small>/'+fnum(g.out)+'</small>')+'</div><div class="gt">'+esc(g.title)+'</div>'+
       (stamp?'<div class="stamp">'+stamp+'</div>':"")+(kind==="top"?HOLE:"")+'</div>'+sayHtml(line)+'<button class="next">Continuer</button>';
-    fx=function(f){if(kind==="top"){sfx("star",f);if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){fxTumble()}else sfx("coin",f);if(ev.rec&&kind!=="top")setTimeout(function(){sfx("star",f)},380)};
+    fx=function(f){if(kind==="top"){if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){fxTumble()}};
   } else if(ev.type==="ach"){
     html='<div class="gcardbig"><div class="gs">Tableau de chasse</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
-    fx=function(f){sfx("star",f)};
+    fx=null;
   } else {
     html=sayHtml("Et "+ev.k+" autre"+(ev.k>1?"s":"")+" note"+(ev.k>1?"s":"")+" sont tombées. Tu les trouveras dans les notes.")+'<button class="next">Voir les notes</button>';goto="notes";
   }
@@ -777,7 +777,7 @@ function showIntro(){
   }
   el.addEventListener("click",function(e){
     if(e.target.closest(".skip")){actx();close();return}
-    if(!el.classList.contains("open")){actx();sfx("door",true,"intro");el.classList.add("open");el.querySelector(".skip").focus();opening=setTimeout(function(){opening=null;foley.stop("intro");el.classList.add("arrived");step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1800);return}
+    if(!el.classList.contains("open")){actx();el.classList.add("open");el.querySelector(".skip").focus();opening=setTimeout(function(){opening=null;foley.stop("intro");el.classList.add("arrived");step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1800);return}
     if(opening)return;
     step();
   });
@@ -843,16 +843,17 @@ function maybeStory(){
 function renderJournal(){
   var today=iso(today0());if(!journalDay)journalDay=today;
   var box=document.getElementById("hw-list"),pending=Object.keys(S.pro.pending||{}).length;
+  var notice=sectionNotice("devoirs","homework");
   var count=M.homework.filter(function(h){return !h.done}).length;
-  document.getElementById("hw-count").textContent=count?count+" devoir"+(count>1?"s":"")+" à faire":"Ton carnet est à jour";
+  document.getElementById("hw-count").textContent=notice?"Chargement incomplet":count?count+" devoir"+(count>1?"s":"")+" à faire":"Ton carnet est à jour";
   if(!journalOpen){
-    box.innerHTML='<button class="journal-cover" data-act="journal-open"><span class="journal-cover-title">Mon carnet</span><span class="journal-cover-sub">Devoirs & petits travaux</span><span class="journal-open-label">Ouvrir à la date du jour →</span></button>';
+    box.innerHTML=notice+'<button class="journal-cover" data-act="journal-open"><span class="journal-cover-title">Mon carnet</span><span class="journal-cover-sub">Devoirs & petits travaux</span><span class="journal-open-label">Ouvrir à la date du jour →</span></button>';
     return;
   }
   var items=CarnetChronicles.homeworkForDay(M.homework,journalDay),date=parseISO(journalDay),finished=M.homework.filter(function(h){return h.due===journalDay&&h.done}).length;
-  box.innerHTML='<div class="journal-tools"><button data-act="journal-close">Fermer</button><button data-act="journal-today">Aujourd’hui</button><label class="journal-date-picker">Choisir une date<input aria-label="Date de la page" type="date" id="journal-date" value="'+journalDay+'"></label></div>'+
+  box.innerHTML=notice+'<div class="journal-tools"><button data-act="journal-close">Fermer</button><button data-act="journal-today">Aujourd’hui</button><label class="journal-date-picker">Choisir une date<input aria-label="Date de la page" type="date" id="journal-date" value="'+journalDay+'"></label></div>'+
     '<article class="journal-page '+journalTurn+'" aria-label="Devoirs du '+esc(journalDay)+'"><header><span class="journal-month">'+esc(date.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><h2>'+esc(cap(date.toLocaleDateString("fr-FR",{weekday:"long"})))+' <b>'+date.getDate()+'</b></h2><span class="journal-caption">À faire pour ce jour</span></header>'+
-    '<div class="journal-tasks">'+(items.length?items.map(hwRow).join(""):'<p class="journal-empty">'+(finished?'Tout est terminé sur cette page.':'Aucun devoir chargé pour cette date.')+'</p>')+'</div>'+
+    '<div class="journal-tasks">'+(items.length?items.map(hwRow).join(""):'<p class="journal-empty">'+(notice?'Les devoirs de cette page ne sont pas confirmés.':M.homeworkRange&&(journalDay<M.homeworkRange.from||journalDay>M.homeworkRange.to)?'Cette date est en dehors de la période chargée.':finished?'Tout est terminé sur cette page.':'Aucun devoir chargé pour cette date.')+'</p>')+'</div>'+
     (finished?'<p class="journal-finished">'+finished+' travail'+(finished>1?'s':'')+' terminé'+(finished>1?'s':'')+'</p>':'')+
     '<footer><button data-journal-step="-1" aria-label="Jour précédent">←</button><span>'+esc(fdate(journalDay))+'</span><button data-journal-step="1" aria-label="Jour suivant">→</button></footer></article>'+
     (pending?'<p class="journal-sync">'+pending+' modification'+(pending>1?'s':'')+' en attente d’envoi à Pronote.</p>':'')+
@@ -881,7 +882,7 @@ function buildModel(){
     m.lessons=(d.lessons||[]).map(function(l){return {start:l.start,end:l.end,subj:l.subj,room:(l.rooms||[]).join(", "),teacher:(l.teachers||[]).join(", "),canceled:l.canceled,status:l.status,test:l.test,exempted:l.exempted,kind:l.kind,color:l.color}});
     m.lessonsRange=d.lessonsRange;m.holidays=d.holidays||[];
     m.homework=(d.homework||[]).map(function(h){var p=S.pro.pending[h.id];return {id:h.id,subj:h.subj,due:h.due,text:h.text,done:p===undefined?h.done:p,pending:p!==undefined,files:h.files}});
-    m.notebook=d.notebook;m.menus=d.menus||[];m.user=d.user;m.errors=d.errors||[];
+    m.notebook=d.notebook;m.menus=d.menus||[];m.user=d.user;m.errors=d.errors||[];m.availability=d.availability||{};m.homeworkRange=d.homeworkRange;m.staleParts=d.staleParts||[];
   } else {
     var D=S.demo;m.grades=D.grades;m.homework=D.homework;m.notebook=demoNotebook();m.menus=demoMenus();
     var mon=mondayOf(today0());
@@ -891,6 +892,27 @@ function buildModel(){
   }
   if(!S.period||!m.periods.some(function(p){return p.id===S.period}))S.period=m.defaultPeriod;
   M=m;
+}
+// A failed section must not masquerade as an empty school day.
+function sectionNotice(part,key){
+  if(!M.pro)return "";
+  var failed=M.errors.some(function(e){return e.part===part||e.part==="tout"});
+  var unavailable=M.availability&&M.availability[key]===false;
+  if(!failed&&!unavailable)return "";
+  var message=failed?"Chargement impossible pour « "+part+" ». Réessaie l’actualisation.":"Pronote ne rend pas cette rubrique accessible pour ce compte.";
+  if(failed&&M.staleParts&&M.staleParts.indexOf(key)>=0)message+=" Les dernières données reçues restent affichées ; elles peuvent avoir changé.";
+  return '<div class="card" role="status"><p>'+esc(message)+'</p><button class="btn ghost" data-act="'+(S.pro.needReauth?'login':'sync')+'">'+(S.pro.needReauth?'Reconnecter Pronote':'Réessayer')+'</button></div>';
+}
+function mergePronoteData(previous,next){
+  if(!previous)return next;
+  var out=Object.assign({},next,{staleParts:[]}),errors=next.errors||[];
+  [["emploi du temps","lessons","lessonsRange"],["devoirs","homework","homeworkRange"],["vie scolaire","notebook"]].forEach(function(section){
+    if(errors.some(function(e){return e.part===section[0]||e.part==="tout"})&&previous[section[1]]!=null){
+      out[section[1]]=previous[section[1]];if(section[2])out[section[2]]=previous[section[2]];
+      out.staleParts.push(section[1]);
+    }
+  });
+  return out;
 }
 function holidayOn(d){for(var i=0;i<M.holidays.length;i++){var h=M.holidays[i];if(d>=h.start&&d<=h.end)return h.name}return null}
 function lessonsOn(d){return M.lessons.filter(function(l){return l.start.slice(0,10)===d})}
@@ -1116,13 +1138,15 @@ function renderEdt(){
   h+='<button class="arr" data-week="1" aria-label="Semaine suivante">'+ICON_R+'</button>';
   document.getElementById("week").innerHTML=h;
   var ds=iso(edtDay),cs=lessonsOn(ds),ns=nowStamp(),box=document.getElementById("edt-list");
+  var notice=sectionNotice("emploi du temps","lessons");
   if(!cs.length){
+    if(notice){box.innerHTML=notice;return}
     var hol=holidayOn(ds);
     if(hol){box.innerHTML='<div class="card holi"><div style="font-size:34px">🌴</div><b>'+esc(hol)+'</b><span class="muted">Profite bien</span></div>';return}
     if(M.lessonsRange&&(ds<M.lessonsRange.from||ds>M.lessonsRange.to)){box.innerHTML='<div class="card empty">Cette date n\'est pas encore chargée.<br>Carnet récupère la semaine en cours et les 3 suivantes.</div>';return}
     box.innerHTML='<div class="card empty">Pas de cours ce jour-là</div>';return;
   }
-  var out="",prevEnd=null;
+  var out=notice,prevEnd=null;
   cs.forEach(function(c){
     var s=hm(c.start),e=hm(c.end);
     if(prevEnd!==null){var gap=toMin(s)-toMin(prevEnd);if(gap>=45)out+='<div class="pause">'+(toMin(prevEnd)<=12*60+30&&toMin(s)>=12*60+45?"Pause déjeuner":"Pause")+' · '+Math.floor(gap/60)+'h'+pad(gap%60)+'</div>'}
@@ -1151,10 +1175,11 @@ function renderHw(){
   document.getElementById("fab-hw").style.display=M.pro?"none":"block";
   var t=iso(today0());
   var list=M.homework.filter(function(h){return S.hwf==="all"?h.due>=t:(!h.done&&h.due>=t)}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0});
+  var notice=sectionNotice("devoirs","homework");
   var todo=M.homework.filter(function(h){return !h.done&&h.due>=t}).length;
-  document.getElementById("hw-count").textContent=todo?todo+" à faire":"Tout est fait";
-  if(!list.length){document.getElementById("hw-list").innerHTML='<div class="card empty">Rien à faire. Profites-en 😎</div>';return}
-  var out="",cur=null,buf=[];
+  document.getElementById("hw-count").textContent=notice?"Chargement incomplet":todo?todo+" à faire":"Tout est fait";
+  if(!list.length){document.getElementById("hw-list").innerHTML=notice||'<div class="card empty">Rien à faire. Profites-en 😎</div>';return}
+  var out=notice,cur=null,buf=[];
   function flush(){if(buf.length)out+='<div class="dgroup">'+esc(relDay(cur))+'</div><div class="list">'+buf.join("")+'</div>';buf=[]}
   list.forEach(function(h){if(h.due!==cur){flush();cur=h.due}buf.push(hwRow(h))});flush();
   document.getElementById("hw-list").innerHTML=out;
@@ -1162,7 +1187,7 @@ function renderHw(){
 
 /* ================= VIE SCOLAIRE ================= */
 function renderVieSco(){
-  var nb=M.notebook,body="";
+  var nb=M.notebook,notice=sectionNotice("vie scolaire","notebook"),body=notice;
   document.getElementById("vs-period").textContent=nb?nb.period:"";
   if(nb){
     var abs=nb.absences||[],del=nb.delays||[],pun=nb.punishments||[];
@@ -1177,7 +1202,7 @@ function renderVieSco(){
     pun.forEach(function(p){rows.push({d:p.date,h:'<div class="item"><div class="main"><div class="ttl">'+esc(p.title||"Punition")+'</div><div class="sub">'+esc(fdate(p.date))+(p.giver?" · "+esc(p.giver):"")+(p.reasons&&p.reasons.length?" · "+esc(p.reasons.join(", ")):"")+'</div></div><span class="tag warn">Punition</span></div>'})});
     rows.sort(function(a,b){return a.d<b.d?1:-1});
     body+=rows.length?'<div class="list">'+rows.map(function(r){return r.h}).join("")+'</div>':'<div class="card empty">Aucune absence ni retard 👌</div>';
-  } else body+='<div class="card empty">Pronote ne donne pas d\'informations de vie scolaire pour ce compte.</div>';
+  } else if(!notice)body+='<div class="card empty">Pronote ne donne pas d\'informations de vie scolaire pour ce compte.</div>';
 
   if(isWest())body='<div class="sheriff-welcome"><span class="sheriff-star" aria-hidden="true">★</span><div><span class="west-kicker">Bureau du shérif</span><p>Le registre de vie scolaire</p></div><span class="sheriff-stamp" aria-hidden="true">DOSSIER</span></div>'+body;
   document.getElementById("vs-body").innerHTML=body;
@@ -1388,11 +1413,11 @@ function sync(manual){
   callApi("sync",{auth:S.pro.auth,actions:actions}).then(function(out){
     S.pro.auth=out.auth;save(); // le nouveau jeton d'abord : l'ancien ne marche plus
     if(out.data&&out.data.version){
-      S.pro.data=out.data;S.pro.lastSync=Date.now();
+      S.pro.data=mergePronoteData(S.pro.data,out.data);S.pro.lastSync=Date.now();
       (out.data.actions||[]).forEach(function(a){if((a.ok||a.reason==="introuvable")&&S.pro.pending[a.key]===sent[a.key])delete S.pro.pending[a.key]});
       S.pro.lastError=out.data.errors&&out.data.errors.length?"Partiel : "+out.data.errors.map(function(e){return e.part}).join(", "):null;
     } else S.pro.lastError="Connexion réussie mais données illisibles";
-    if(manual)toast("À jour ✓");
+    if(manual)toast(S.pro.lastError?"Actualisation incomplète : certaines rubriques n’ont pas chargé.":"À jour ✓");
   }).catch(function(err){
     if(err.code==="reauth"||err.code==="qr"){S.pro.auth=null;S.pro.needReauth=true;S.pro.lastError=null}
     else if(err.code==="offline"){if(manual)toast("Pas de réseau : données hors ligne")}
@@ -1448,16 +1473,11 @@ document.addEventListener("click",function(e){
   if(!isWest())return;
   var target=e.target.closest("button,[data-hw],[data-tab],[data-grade],[data-subj]");
   if(!target||target.disabled)return;
-  actx();
-  var action=target.getAttribute("data-act"),tab=target.getAttribute("data-tab"),kind=null;
-  if(target.hasAttribute("data-wsound")||target.closest(".scene,.chronicle-scene"))return;
-  if(target.hasAttribute("data-pack")){if(target.getAttribute("data-pack")!=="western")foley.stop();return}
-  if(tab==="accueil"){foley.stop();return}
-  if(tab&&tab!==cur)kind={notes:"page",edt:"page",viesco:"stamp"}[tab];
-  else if(target.hasAttribute("data-hw"))kind="pencil";
-  else if(target.hasAttribute("data-journal-step")||target.hasAttribute("data-day")||target.hasAttribute("data-week")||target.hasAttribute("data-grade")||target.hasAttribute("data-subj")||target.hasAttribute("data-period"))kind="page";
-  else if(action)kind={"journal-open":"book","journal-close":"close","journal-today":"page","journal-undo":"pencil",stories:"book",trophies:"coin","add-hw":"pencil","add-grade":"pencil"}[action];
-  if(kind)sfx(kind);
+  var action=target.getAttribute("data-act"),tab=target.getAttribute("data-tab");
+  if(tab||target.hasAttribute("data-pack")){foley.stop();return}
+  if(target.closest(".scene,.chronicle-scene"))return;
+  if(target.hasAttribute("data-journal-step")||["journal-open","journal-today"].indexOf(action)>=0){actx();sfx("page")}
+  else if(action==="journal-close")foley.stop();
 },true);
 
 document.addEventListener("click",function(e){
@@ -1470,7 +1490,7 @@ document.addEventListener("click",function(e){
     if((v=tl.getAttribute("data-pack"))){var ww=W();if(v==="western"&&!isWest())ww.seen=null;setTheme("pack",v);renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wname"))){W().name=v;save();renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wintro"))){W().intro=v;save();openCustomize();return}
-    if((v=tl.getAttribute("data-wsound"))){W().sound=v==="on";save();if(v==="on"){actx();sfx("coin",true)}else foley.stop();openCustomize();return}
+    if((v=tl.getAttribute("data-wsound"))){W().sound=v==="on";save();if(v==="on"){actx()}else foley.stop();openCustomize();return}
     if((v=tl.getAttribute("data-th")))setTheme("mode",v);
     else if((v=tl.getAttribute("data-accent")))setTheme("acc",v);
     else if((v=tl.getAttribute("data-hero")))setTheme("hero",v);
