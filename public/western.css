@@ -29,23 +29,22 @@ body.western .poster .pw{font:30px Georgia,serif;letter-spacing:.2em}
 body.western .poster .pavg{font:56px Georgia,serif}
 body.western .poster .pp{font:19px Georgia,serif}
 body.western .poster .pf{opacity:1}
-body.western .scene{background:#131716}
+body.western .scene{background:#131716 url(western/saloon-v2.webp) center center / cover no-repeat;max-width:none;border:0}
 .scene .sun,.scene .mesa{display:none}
 .scene .who-big{inset:0;width:auto;margin:0;transform:none;opacity:0;transition:opacity 1s;z-index:1}
 .scene .who-big:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(9,12,12,.93) 85%)}
-.scene .who-big .outlaw-photo{object-position:center 25%}
+.scene .who-big{background:rgba(9,12,12,.68)}
+.scene .who-big .outlaw-photo{object-position:center 25%;max-width:480px;margin:0 auto}
 .scene.open .who-big{opacity:1}
-.scene .doors{background:transparent}
-.scene .door{border:0;background-image:url(western/saloon.webp);background-repeat:no-repeat;background-size:200% 100%;backface-visibility:hidden}
-.scene .door.l{background-position:left center}
-.scene .door.r{background-position:right center}
-.scene .sign{top:12%;font:32px Georgia,serif;letter-spacing:.22em;color:#f5e4c7;background:transparent;border:0;box-shadow:none;text-shadow:0 2px 12px #000}
-.scene .tap{font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.17em;bottom:16%;animation:none}
+.scene .doors{display:block;background:url(western/saloon-v2.webp) center center / cover no-repeat;perspective:none;transition:opacity .85s ease;pointer-events:none}
+.scene.open .doors{opacity:0}
+.scene .sign{top:calc(env(safe-area-inset-top) + 28px);font:16px Georgia,serif;letter-spacing:.22em;color:#f5e4c7;background:rgba(10,13,13,.65);border:0;box-shadow:none;text-shadow:0 2px 12px #000;border-radius:4px}
+.scene .tap{font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.13em;bottom:calc(env(safe-area-inset-bottom) + 32px);animation:none;left:32px;right:32px;padding:17px 8px;min-height:48px;background:rgba(15,18,17,.9);border:1px solid #b69969;border-radius:8px}
 .scene .skip{min-height:44px;min-width:60px;background:rgba(10,13,13,.75);opacity:1}
-.scene .talk{max-height:55%;overflow:auto}
+.scene .talk{max-height:55%;overflow:auto;width:calc(100% - 32px);max-width:448px;margin-left:auto;margin-right:auto}
 .scene:not(.open) .talk{visibility:hidden;pointer-events:none}
 .scene .next,.react .next{font:15px Georgia,serif;border:1px solid #ac8a52;background:#202621;min-height:48px}
 .scene .talk .bubble{font-size:16px;min-height:100px}
 body.western button:focus-visible{outline:2px solid #f1d59c;outline-offset:4px}
-@media(min-width:600px){.scene{max-width:480px;margin:auto;border-left:1px solid #594c35;border-right:1px solid #594c35}}
+@media(min-width:600px){.scene .tap{width:340px;left:50%;right:auto;transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.scene *, .react *,body.western .view{animation:none!important;transition:none!important}.flash,.tumble,#dust{display:none!important}}

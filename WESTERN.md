@@ -1,10 +1,16 @@
 # Carnet — Les dernières lueurs
 
-La direction visuelle approuvée est intégrée à l'ambiance Far West : portraits du Veilleur, de Rose et d'Elias, palette crépusculaire, saloon photographique avec ouverture animée et icônes à deux revolvers croisés. Les portraits et l'icône sont extraits de la proposition approuvée ; le décor du saloon a été généré pour cette interface.
+La direction visuelle approuvée est intégrée à l'ambiance Far West : portraits du Veilleur, de Rose et d'Elias, palette crépusculaire, façade photographique de saloon et icônes à deux revolvers croisés. Les portraits et l'icône sont extraits de la proposition approuvée ; le décor du saloon a été généré pour cette interface.
 
 Sur l'accueil, « Rencontrer les compagnons » permet de choisir un personnage et lire son histoire. Le choix est conservé sur cet appareil. Chaque personnage possède ses propres salutations, réactions aux notes, conseils et conclusions : 159 répliques au total, rangées dans des sacs mélangés persistants. Une phrase ne revient pas avant l'épuisement de sa catégorie ; la première phrase du cycle suivant diffère de la dernière. Le conseil reste stable pendant la journée, sauf si on touche « Une autre pensée ».
 
-Les images WebP totalisent environ 280 Ko. Aucune police, image ou requête de dialogue externe n'est ajoutée. Les images et les modules font partie du cache hors ligne. Les réglages, succès et données Pronote restent sur l'appareil. L'API et les calculs scolaires ne sont pas modifiés.
+Les quatre images WebP utilisées totalisent environ 400 Ko. Aucune police, image ou requête de dialogue externe n'est ajoutée. Les images et les modules font partie du cache hors ligne. Les réglages, succès et données Pronote restent sur l'appareil. L'API et les calculs scolaires ne sont pas modifiés.
+
+## Retours intégrés — version 2
+
+Les 159 répliques ont été réécrites dans un français parlé, avec des échanges courts et concrets. Les anciennes métaphores systématiques ont été retirées, y compris dans le résumé des moyennes, les succès et les biographies. La révision de la banque renouvelle aussi le conseil déjà mémorisé, sans toucher aux autres données.
+
+L'entrée montre maintenant une façade complète, avec murs latéraux, fenêtres et plancher du porche. L'image conserve ses proportions et remplit l'écran. La transition vers le personnage se fait par un fondu : la façade et son cadre ne pivotent plus comme deux portes géantes. Le plafond de largeur de l'introduction a été retiré pour ne plus laisser de bandes vides sur grand écran. Le cache hors ligne utilise la nouvelle image saloon-v2.webp.
 
 ## Vérifications
 

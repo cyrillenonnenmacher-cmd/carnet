@@ -4,6 +4,9 @@ import vm from "node:vm";
 const context={window:{}};
 vm.runInNewContext(fs.readFileSync(new URL("../public/western.js",import.meta.url),"utf8"),context);
 const {characters,bank,draw}=context.window.CarnetWest;
+const legacy={dialogue:{"veilleur:tip":{size:10,bag:[999],last:999}}};
+assert.ok(bank.veilleur.tip.includes(draw(legacy,"veilleur","tip")),"Old dialogue memory is replaced on revision");
+assert.equal(legacy.dialogue["veilleur:tip"].revision,context.window.CarnetWest.revision);
 let count=0;
 for(const c of characters){
   const state={};

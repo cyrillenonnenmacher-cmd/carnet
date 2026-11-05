@@ -591,8 +591,8 @@ function W(){if(!S.west)S.west={name:WEST_NAMES[0],intro:"daily",sound:true,seen
 function companion(){return CarnetWest.characters[WEST_NAMES.indexOf(W().name)]}
 function speech(kind){var line=CarnetWest.draw(W(),companion().id,kind);save();return line}
 function crewHtml(){return '<div class="west-crew">'+CarnetWest.characters.map(function(c){return '<button class="west-person" data-companion="'+c.name+'" aria-pressed="'+(c.name===W().name)+'"><img src="western/'+c.image+'" alt="" loading="lazy"><b>'+c.name+'</b><small>'+c.role+'</small></button>'}).join("")+'</div>'}
-function openCrew(){openSheet(top("Les compagnons","Trois regards sur la même aventure")+crewHtml()+'<p class="west-bio">'+esc(companion().bio)+'</p><button class="btn ghost" data-act="west-intro">Entrer dans le saloon</button>')}
-function coverHtml(){var c=companion();return '<div class="west-cover '+c.id+'"><img src="western/'+c.image+'" alt="Portrait de '+c.name+'" fetchpriority="high"><div class="west-cover-copy"><span class="west-kicker">Carnet · Les dernières lueurs</span><h2>'+c.name+'</h2><p>'+c.role+' · Ton compagnon de route</p><button class="west-link" data-act="crew">Rencontrer les compagnons →</button></div></div>'}
+function openCrew(){openSheet(top("Les compagnons","Avec qui tu fais le point ?")+crewHtml()+'<p class="west-bio">'+esc(companion().bio)+'</p><button class="btn ghost" data-act="west-intro">Entrer dans le saloon</button>')}
+function coverHtml(){var c=companion();return '<div class="west-cover '+c.id+'"><img src="western/'+c.image+'" alt="Portrait de '+c.name+'" fetchpriority="high"><div class="west-cover-copy"><span class="west-kicker">Carnet · Les dernières lueurs</span><h2>'+c.name+'</h2><p>'+c.role+'</p><button class="west-link" data-act="crew">Rencontrer les compagnons →</button></div></div>'}
 
 function isWest(){return !!(S.theme&&S.theme.pack==="western")}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -606,26 +606,9 @@ function starSvg(){var p=[];for(var i=0;i<12;i++){var r=i%2?14:32,a=Math.PI/6*i-
 var TUMBLE='<svg viewBox="0 0 80 80"><g fill="none" stroke="#8a6a3a" stroke-width="2.2" stroke-linecap="round"><circle cx="40" cy="40" r="30"/><path d="M14 30 Q40 10 66 32 M12 46 Q40 70 68 46 M24 16 Q34 44 22 66 M56 14 Q46 40 58 66 M18 40 Q40 24 62 40 Q40 58 18 40"/></g></svg>';
 
 /* --- répliques (originales) --- */
-var GREET_M=["Debout, gamin. Le soleil est levé, les profs aussi.","Café noir et cahiers ouverts. Voyons où on en est.","Bien dormi ? Moi non plus. Allez, faisons les comptes."];
-var GREET_D=["Te revoilà. Assieds-toi près du feu, on fait le point.","La piste est longue, mais on avance. Regardons ça.","Pas de temps à perdre. Voilà les nouvelles du jour."];
-var GREET_E=["Encore debout à cette heure ? Bon. Petit bilan avant de dormir.","La nuit tombe sur la plaine. On regarde ça vite fait.","Le feu baisse. Voilà où on en est, et ensuite au lit."];
-var AVG_C=[[16,"Avec ça, les shérifs tremblent."],[14,"Solide. Tu tiens bien en selle."],[12,"Correct. On peut viser plus haut."],[10,"Ça tient, mais le cheval boite un peu."],[0,"La piste est rude. On va la remonter ensemble."]];
-var POOLS={
-  top:["{n} en {s} ? Ils vont imprimer ta tête sur les avis de recherche.","Joli tir. En plein dans le mille.","{n}… Même le vieux shérif n'a jamais vu ça.","Ça, gamin, c'est du travail propre.","{n} en {s}. Je retire mon chapeau."],
-  good:["{n} en {s}. Propre, sans bavure.","Bonne note. Ça mérite un verre de lait au saloon.","Tu tiens la cadence. Continue comme ça.","{n}. Le genre de note qui fait taire les mauvaises langues."],
-  ok:["{n} en {s}. Ça passe. Comme une diligence sur une route cabossée.","Pas mal. Pas génial. On fera mieux au prochain coup.","On a vu pire, on a vu mieux. On garde le cap.","{n}. Ça ne fera pas une légende, mais ça tient la route."],
-  low:["{n} en {s}… Bon. Même les meilleurs tombent de cheval.","Mauvais jour. Ça arrive. On se relève et on remonte en selle.","Une note, c'est pas une sentence. On rattrape ça.","{n}. On va reprendre ce chapitre au coin du feu, toi et moi."],
-  none:["Pas de note cette fois en {s}. On verra la prochaine."]
-};
-var RECORD=["Nouveau record !","Ta meilleure note du trimestre !"];
-var ACH_LINES=["Un trophée de plus au tableau de chasse.","Ça, ça se raconte autour du feu.","Je l'accroche au mur du saloon."];
-var CLOSERS=["Allez. En selle.","Bon, assez parlé. Au travail.","On y va, gamin."];
-var TIPS=["Révise la veille, pas le matin même. Même un cheval a besoin de dormir.","Un devoir commencé tôt, c'est une rivière traversée avant l'orage.",
-  "Relis ta copie avant de la rendre. Les erreurs bêtes, c'est des balles perdues.","Quand tu bloques, passe à la question suivante. On ne reste pas planté au milieu de la piste.",
-  "Fais des fiches. Un bon pisteur garde toujours une carte sur lui.","Pose tes questions en cours. Le prof préfère ça à un silence de cimetière.",
-  "Range ton téléphone quand tu bosses. Même moi, je retire mes éperons pour dormir.","Une heure de travail sérieux vaut mieux que trois heures à fixer le plafond.",
-  "Bois de l'eau, mange correctement. Un cerveau à sec, c'est un puits vide.","Les maths, c'est comme dresser un cheval : un peu tous les jours, et un jour il t'obéit.",
-  "Avant un contrôle, dors. Tu ne gagnes rien à arriver avec les yeux rouges.","Note tes devoirs dès qu'ils tombent. La mémoire, c'est une selle mal attachée."];
+var AVG_C=[[16,"Eh ben. C’est une sacrée moyenne."],[14,"C’est bien, ça."],[12,"Ça tient."],[10,"C’est un peu juste, hein."],[0,"Bon. On va regarder ce qui coince."]];
+var RECORD=["Tiens, c’est ton meilleur résultat !","T’avais pas encore fait aussi bien !"];
+var ACH_LINES=["Ah, t’as débloqué un truc. Fais voir.","Un de plus. Je te le garde.","Tiens. Celui-là, il est à toi."];
 
 /* --- tableau de chasse --- */
 var ACH=[
@@ -704,11 +687,11 @@ function westHero(g,weekShift,pname){
     '<div class="pf">'+(g.src==="pronote"?"Moyenne donnée par Pronote":"Moyenne recalculée par Carnet")+'</div></div>';
 }
 function westExtras(){
-  var w=W(),tipKey=iso(today0())+":"+companion().id;
+  var w=W(),tipKey=iso(today0())+":"+companion().id+":"+CarnetWest.revision;
   if(!w.dailyLine||w.dailyLine.key!==tipKey){w.dailyLine={key:tipKey,text:speech("tip")};save()}
   var tip=w.dailyLine.text;
   var n=ACH.filter(function(a){return w.ach&&w.ach[a.id]}).length;
-  return sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Une autre pensée ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
+  return sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Autre chose ? ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
     ACH.map(function(a){var on=w.ach&&w.ach[a.id];return '<button class="troph'+(on?" on":"")+'" data-act="trophies"><i>'+a.i+'</i>'+esc(a.n)+'</button>'}).join("")+'</div>';
 }
 function openTrophies(){
@@ -755,7 +738,7 @@ function showReaction(ev){
     html='<div class="gcardbig"><div class="gs">Tableau de chasse</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
     fx=function(f){sfx("star",f)};
   } else {
-    html=sayHtml("Et "+ev.k+" autre"+(ev.k>1?"s":"")+" note"+(ev.k>1?"s":"")+" sont tombées. Va voir l'onglet Notes, gamin.")+'<button class="next">Voir les notes</button>';goto="notes";
+    html=sayHtml("Et "+ev.k+" autre"+(ev.k>1?"s":"")+" note"+(ev.k>1?"s":"")+" sont tombées. Tu les trouveras dans les notes.")+'<button class="next">Voir les notes</button>';goto="notes";
   }
   el.innerHTML=html;document.body.appendChild(el);
   setTimeout(function(){if(fx)fx()},260);
@@ -768,13 +751,13 @@ function introDue(){var w=W();if(!isWest()||w.intro==="never")return false;if(w.
 function introLines(){
   var hr=new Date().getHours(),t=today0(),p=S.period,g=headline(p),out=[];
   out.push(speech(hr<11?"morning":hr<18?"day":"evening"));
-  var hol=holidayOn(iso(t));if(hol)out.push("Pour l'instant c'est "+hol.toLowerCase().replace(/^vacances/,"les vacances")+". Range les cahiers et respire un peu.");
+  var hol=holidayOn(iso(t));if(hol)out.push("C’est "+hol.toLowerCase().replace(/^vacances/,"les vacances")+". T’es en vacances, profite un peu.");
   if(g.avg!==null){
     var c="";for(var i=0;i<AVG_C.length;i++)if(g.avg>=AVG_C[i][0]){c=AVG_C[i][1];break}
-    out.push("Ta moyenne générale : "+fmt(g.avg)+". Ta prime monte à "+Math.round(g.avg*100).toLocaleString("fr-FR")+" $. "+c);
+    out.push("Alors… "+fmt(g.avg)+" de moyenne. "+c);
     var wk=generalCalc(p,{upTo:iso(addDays(t,-7))}).avg,nw=generalCalc(p).avg;
-    if(wk!==null&&nw!==null){var d=nw-wk;if(d>=.05)out.push("Elle a pris "+fmt(d)+" en une semaine. Joli travail.");else if(d<=-.05)out.push("Elle a perdu "+fmt(-d)+" cette semaine. Rien qu'on ne puisse rattraper.")}
-  } else out.push("Pas encore de notes sur cette période. La piste est vierge.");
+    if(wk!==null&&nw!==null){var d=nw-wk;if(d>=.05)out.push("T’as gagné "+fmt(d)+" cette semaine. C’est bien.");else if(d<=-.05)out.push("T’as perdu "+fmt(-d)+" cette semaine. Faudra regarder ça.")}
+  } else out.push("Pas encore de notes pour cette période. On reviendra voir.");
   var nb=RQ.filter(function(e){return e.type==="grade"}).length;
   if(nb)out.push(nb===1?"Une nouvelle note est tombée. On regarde ça juste après.":nb+" nouvelles notes sont tombées. On regarde ça juste après.");
   var ns=nowStamp(),next=null,lim14=iso(addDays(t,14));
@@ -784,15 +767,14 @@ function introLines(){
   if(soon.length)out.push("Bonne nouvelle : "+pretty(soon[0].subj)+" est annulé "+(soon[0].start.slice(0,10)===iso(t)?"aujourd'hui":relDay(soon[0].start.slice(0,10)).toLowerCase())+".");
   var hw=M.homework.filter(function(h){return !h.done&&h.due>iso(t)&&h.due<=lim});
   if(hw.length){var subs=[];hw.forEach(function(h){var n=pretty(h.subj);if(subs.indexOf(n)<0)subs.push(n)});out.push(hw.length+" devoir"+(hw.length>1?"s":"")+" pour "+relDay(lim).toLowerCase()+" : "+subs.join(", ")+".")}
-  else if(!hol)out.push("Rien à rendre pour "+relDay(lim).toLowerCase()+". Profite du feu de camp.");
+  else if(!hol)out.push("Rien à rendre pour "+relDay(lim).toLowerCase()+". Ça te laisse un peu de temps.");
   out.push(speech("closer"));
   return out;
 }
 function showIntro(){
   introOn=true;var w=W();w.lastIntro=iso(today0());save();
   var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Le saloon");
-  el.innerHTML='<div class="sun"></div><svg class="mesa" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 120 L40 120 L52 88 L112 88 L124 120 L188 126 L208 66 L292 66 L306 118 L400 110 L400 200 L0 200Z" fill="#3b1a0b"/><path d="M0 160 Q100 138 200 156 T400 148 L400 200 L0 200Z" fill="#24100a"/></svg>'+
-    '<div class="who-big">'+outlaw()+'</div><div class="doors"><div class="door l"></div><div class="door r"></div></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
+  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
     '<button class="skip">Passer</button><div class="talk"><div class="bubble"><b class="who">'+esc(w.name)+'</b><span class="tx"></span></div><button class="next">Suite</button></div>';
   document.body.appendChild(el);
   var previousFocus=document.activeElement;el.querySelector(".tap").focus();
@@ -803,7 +785,7 @@ function showIntro(){
     if(closed)return;
     if(typing){clearInterval(typing);typing=null;tx.textContent=full;return}
     i++;if(i>=lines.length){close();return}
-    full=lines[i];var k=0;tx.textContent="";nb.textContent=i===lines.length-1?"En selle →":"Suite";
+    full=lines[i];var k=0;tx.textContent="";nb.textContent=i===lines.length-1?"Voir mon carnet →":"Suite";
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){tx.textContent=full;return}
     typing=setInterval(function(){k+=2;tx.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null}},26);
   }
@@ -1442,7 +1424,7 @@ document.addEventListener("click",function(e){
     else if(a==="customize")openCustomize();
     else if(a==="trophies")openTrophies();
     else if(a==="crew")openCrew();
-    else if(a==="west-line"){W().dailyLine={key:iso(today0())+":"+companion().id,text:speech("tip")};save();renderHome()}
+    else if(a==="west-line"){W().dailyLine={key:iso(today0())+":"+companion().id+":"+CarnetWest.revision,text:speech("tip")};save();renderHome()}
     else if(a==="west-intro"){closeSheet();showIntro()}
     else if(a==="west-test"){closeSheet();actx();RQ.unshift({type:"grade",g:{subj:"Mathématiques",title:"Contrôle (test)",v:17,out:20,status:null,date:iso(today0())},rec:true});pump()}
     else if(a==="bg-remove"){try{localStorage.removeItem(BG_KEY)}catch(x){}bgCache=null;applyTheme();openCustomize()}
