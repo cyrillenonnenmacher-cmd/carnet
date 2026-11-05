@@ -328,15 +328,18 @@ body.western #dust{display:block}
 </style>
 <link rel="stylesheet" href="western.css">
 <script src="western.js"></script>
+<script src="chronicles.js"></script>
+<link rel="stylesheet" href="chronicles.css">
 </head>
 <body>
 <div id="bgimg"></div>
+<div id="frontier-backdrop" aria-hidden="true"></div>
 <canvas id="dust"></canvas>
 <div class="app">
 
   <section class="view" id="v-accueil">
     <div class="hd">
-      <div style="min-width:0"><small id="today-lbl"></small><h1 id="hello">Salut !</h1></div>
+      <div style="min-width:0"><small id="today-lbl"></small><h1 id="hello">Hey !</h1></div>
       <div class="hbtns">
         <button class="icbtn" id="refresh" data-act="sync" aria-label="Actualiser" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
         <button class="icbtn" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -376,7 +379,7 @@ body.western #dust{display:block}
   </section>
 
   <section class="view" id="v-viesco">
-    <div class="hd"><div><small id="vs-period"></small><h1>Vie scolaire</h1></div></div>
+    <div class="hd"><div><small id="vs-period"></small><h1 id="vs-title">Vie scolaire</h1></div></div>
     <div id="vs-body"></div>
   </section>
 </div>
@@ -691,7 +694,7 @@ function westExtras(){
   if(!w.dailyLine||w.dailyLine.key!==tipKey){w.dailyLine={key:tipKey,text:speech("tip")};save()}
   var tip=w.dailyLine.text;
   var n=ACH.filter(function(a){return w.ach&&w.ach[a.id]}).length;
-  return sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Autre chose ? ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
+  return loreCard()+sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Autre chose ? ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
     ACH.map(function(a){var on=w.ach&&w.ach[a.id];return '<button class="troph'+(on?" on":"")+'" data-act="trophies"><i>'+a.i+'</i>'+esc(a.n)+'</button>'}).join("")+'</div>';
 }
 function openTrophies(){
@@ -704,12 +707,12 @@ function openTrophies(){
 var RQ=[],rShowing=false,introOn=false;
 function gkey(g){return [g.subj,g.date,g.title,g.v,g.out].join("|")}
 function checkEvents(){
-  if(!isWest())return;var w=W(),r=achTest();
+  if(!isWest())return;checkLore();var w=W(),r=achTest();
   var src=S.mode+(S.mode==="pronote"&&S.pro.data&&S.pro.data.user?":"+S.pro.data.user.name:"");
   var keys=M.grades.map(gkey);
   if(!w.ach)w.ach={};
   if(w.seen===null||w.src!==src){ // premier passage : on ne rejoue pas tout l'historique
-    w.seen=keys;w.src=src;ACH.forEach(function(a){if(r[a.id]&&!w.ach[a.id])w.ach[a.id]=iso(today0())});save();renderHome();return}
+    w.seen=keys;w.src=src;ACH.forEach(function(a){if(r[a.id]&&!w.ach[a.id])w.ach[a.id]=iso(today0())});save();renderHome();pump();return}
   var fresh=M.grades.filter(function(g){return w.seen.indexOf(gkey(g))<0}).sort(function(a,b){return a.date<b.date?-1:1});
   if(fresh.length){
     var freshK=fresh.map(gkey),best=-1;
@@ -721,7 +724,7 @@ function checkEvents(){
   var got=false;ACH.forEach(function(a){if(r[a.id]&&!w.ach[a.id]){w.ach[a.id]=iso(today0());RQ.push({type:"ach",a:a});got=true}});
   save();if(got)renderHome();pump();
 }
-function pump(){if(rShowing||introOn||!RQ.length)return;showReaction(RQ.shift())}
+function pump(){if(rShowing||introOn||lorePlaying)return;if(RQ.length)showReaction(RQ.shift());else maybeStory()}
 function fxFlash(){var f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},400)}
 function fxTumble(){var t=document.createElement("div");t.className="tumble";t.innerHTML=TUMBLE;document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},3300)}
 function showReaction(ev){
@@ -796,6 +799,85 @@ function showIntro(){
     step();
   });
 }
+
+
+/* ================= carnet quotidien et chroniques ================= */
+var journalOpen=false,journalDay=null,journalTurn="",lastHwUndo=null,lorePlaying=false,loreAutoPlayed=false;
+function storyState(){
+  var year=CarnetChronicles.schoolYear(iso(today0()));
+  var account=M.pro?[M.user&&M.user.name||"eleve",M.user&&M.user.school||""].join("|"):"demo";
+  var key=(M.pro?"pronote:":"demo:")+account+":"+year;
+  var w=W();if(!w.chronicles)w.chronicles={};
+  if(!w.chronicles[key])w.chronicles[key]={unlocked:{},seen:{},pending:[],done:{}};
+  return w.chronicles[key];
+}
+function checkLore(){
+  if(!isWest())return;
+  var st=storyState(),day=iso(today0()),year=CarnetChronicles.schoolYear(day),start=year+"-09-01",end=(year+1)+"-09-01";
+  if(!st.done)st.done={};
+  M.homework.forEach(function(h){if(h.done&&h.due>=start&&h.due<end)st.done[h.id]=true});
+  var grades=M.grades.filter(function(g){return g.date>=start&&g.date<=day&&g.v!==null&&g.v!==undefined&&g.out>0&&!g.status}).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  var best=0,prior={},comeback=false;
+  grades.forEach(function(g){var value=g.v/g.out*20;best=Math.max(best,value);if(prior[g.subj]!==undefined&&value-prior[g.subj]>=2)comeback=true;prior[g.subj]=value});
+  var fresh=CarnetChronicles.advance(st,{day:day,month:CarnetChronicles.monthInYear(day),grade14:best>=14,grade16:best>=16,threeGrades:grades.length>=3,comeback:comeback,done3:Object.keys(st.done).length>=3,done10:Object.keys(st.done).length>=10});
+  save();if(fresh.length)renderHome();
+}
+function loreCard(){
+  var st=storyState(),n=Object.keys(st.unlocked).length,unseen=Object.keys(st.unlocked).filter(function(k){return !st.seen[k]}).length;
+  return '<button class="lore-card" data-act="stories"><span class="west-kicker">Les histoires de la vallée</span><b>Le journal des compagnons</b><span>'+n+' / 12 épisodes'+(unseen?' · '+unseen+' à découvrir':'')+'</span><i aria-hidden="true">Ouvrir le journal →</i></button>';
+}
+function openStories(){
+  var st=storyState();
+  openSheet(top("Les histoires de la vallée","Un nouveau chapitre au fil de l’année. Les scènes restent rejouables.")+
+    (M.pro?"":'<p class="note">Mode démo : cette progression est séparée de ton compte Pronote.</p>')+
+    CarnetWest.characters.map(function(c){return '<h3 class="story-person">'+esc(c.name)+'</h3><div class="list">'+CarnetChronicles.episodes.filter(function(ep){return ep.who===c.id}).map(function(ep){
+      var unlocked=!!st.unlocked[ep.id];
+      return '<button class="item story-entry" '+(unlocked?'data-story="'+ep.id+'"':'disabled')+'><span class="story-number">'+ep.chapter+'</span><span class="main"><span class="ttl">'+(unlocked?esc(ep.title):'Chapitre '+ep.chapter)+'</span><span class="story-hint">'+(unlocked?(st.seen[ep.id]?"Revoir la scène":"Nouvelle scène"):esc(ep.hint))+'</span></span><span aria-hidden="true">'+(unlocked?'▶':'○')+'</span></button>';
+    }).join("")+'</div>'}).join("")+'<p class="note">Les résultats peuvent ouvrir les scènes plus tôt. Chaque chapitre devient aussi disponible avec le temps, même sans atteindre le résultat demandé.</p>');
+}
+function playStory(id){
+  var ep=CarnetChronicles.episodes.find(function(x){return x.id===id}),st=storyState();
+  if(!ep||!st.unlocked[id]||lorePlaying)return;
+  var character=CarnetWest.characters.find(function(c){return c.id===ep.who}),previous=document.activeElement;
+  closeSheet();lorePlaying=true;
+  var box=document.createElement("section"),step=0;
+  box.className="chronicle-scene";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",ep.title);
+  box.innerHTML='<img class="chronicle-portrait" src="western/'+character.image+'" alt=""><div class="cinema-shade"></div><button class="cinema-skip">Passer</button><div class="cinema-copy"><span class="west-kicker">'+esc(character.name)+' · Chapitre '+ep.chapter+'</span><h2>'+esc(ep.title)+'</h2><p class="cinema-line" aria-live="polite"></p><div class="cinema-bottom"><span class="cinema-count"></span><button class="cinema-next">Suite →</button></div></div>';
+  document.body.appendChild(box);
+  var next=box.querySelector(".cinema-next"),skip=box.querySelector(".cinema-skip");
+  function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au carnet":"Suite →"}
+  function finish(){st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
+  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else paint()});
+  skip.addEventListener("click",finish);
+  box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();finish()}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===next?skip:next).focus()}});
+  paint();next.focus();
+}
+function maybeStory(){
+  if(!isWest()||loreAutoPlayed||lorePlaying||introOn||rShowing||sheet.classList.contains("on")||document.visibilityState==="hidden")return;
+  var st=storyState(),next=st.pending.find(function(id){return !st.seen[id]});
+  if(next){loreAutoPlayed=true;playStory(next)}
+}
+function renderJournal(){
+  var today=iso(today0());if(!journalDay)journalDay=today;
+  var box=document.getElementById("hw-list"),pending=Object.keys(S.pro.pending||{}).length;
+  var count=M.homework.filter(function(h){return !h.done}).length;
+  document.getElementById("hw-count").textContent=count?count+" devoir"+(count>1?"s":"")+" à faire":"Ton carnet est à jour";
+  if(!journalOpen){
+    box.innerHTML='<button class="journal-cover" data-act="journal-open"><span class="journal-cover-title">Mon carnet</span><span class="journal-cover-sub">Devoirs & petits travaux</span><span class="journal-open-label">Ouvrir à la date du jour →</span></button>';
+    return;
+  }
+  var items=CarnetChronicles.homeworkForDay(M.homework,journalDay),date=parseISO(journalDay),finished=M.homework.filter(function(h){return h.due===journalDay&&h.done}).length;
+  box.innerHTML='<div class="journal-tools"><button data-act="journal-close">Fermer</button><button data-act="journal-today">Aujourd’hui</button><label class="journal-date-picker">Choisir une date<input aria-label="Date de la page" type="date" id="journal-date" value="'+journalDay+'"></label></div>'+
+    '<article class="journal-page '+journalTurn+'" aria-label="Devoirs du '+esc(journalDay)+'"><header><span class="journal-month">'+esc(date.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><h2>'+esc(cap(date.toLocaleDateString("fr-FR",{weekday:"long"})))+' <b>'+date.getDate()+'</b></h2><span class="journal-caption">À faire pour ce jour</span></header>'+
+    '<div class="journal-tasks">'+(items.length?items.map(hwRow).join(""):'<p class="journal-empty">'+(finished?'Tout est terminé sur cette page.':'Aucun devoir chargé pour cette date.')+'</p>')+'</div>'+
+    (finished?'<p class="journal-finished">'+finished+' travail'+(finished>1?'s':'')+' terminé'+(finished>1?'s':'')+'</p>':'')+
+    '<footer><button data-journal-step="-1" aria-label="Jour précédent">←</button><span>'+esc(fdate(journalDay))+'</span><button data-journal-step="1" aria-label="Jour suivant">→</button></footer></article>'+
+    (pending?'<p class="journal-sync">'+pending+' modification'+(pending>1?'s':'')+' en attente d’envoi à Pronote.</p>':'')+
+    (lastHwUndo?'<button class="btn ghost" data-act="journal-undo">Annuler la dernière case cochée</button>':'');
+  journalTurn="";
+}
+function moveJournal(n){journalDay=iso(addDays(parseISO(journalDay||iso(today0())),n));journalTurn=n>0?"turn-forward":"turn-back";renderJournal();var b=document.querySelector('[data-journal-step="'+n+'"]');if(b)b.focus()}
+function setScene(tab){document.body.setAttribute("data-scene",tab);var title=document.getElementById("vs-title");if(title)title.textContent=isWest()?"Bureau du shérif":"Vie scolaire"}
 
 /* ================= modèle unifié (démo ou Pronote) ================= */
 var M;
@@ -942,7 +1024,7 @@ function renderHeader(){
   document.getElementById("today-lbl").innerHTML=esc(cap(t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})))+
     (M.pro?'<span class="sync">'+(syncing?"Actualisation…":S.pro.lastSync?"Actualisé "+ago(S.pro.lastSync):"")+'</span>':"");
   var first=S.name||(M.user&&M.user.name?M.user.name.split(" ").slice(-1)[0]:"");
-  document.getElementById("hello").textContent=first?"Salut "+first+" !":"Salut !";
+  document.getElementById("hello").textContent=first?"Hey "+first+" !":"Hey !";
   var rb=document.getElementById("refresh");rb.style.display=M.pro||S.pro.needReauth?"flex":"none";rb.className="icbtn"+(syncing?" spin":"");
 }
 function renderHome(){
@@ -959,7 +1041,7 @@ function renderHome(){
   var r=subjectsIn(p).map(function(sid){return {sid:sid,a:subjAvg(sid,p).avg}}).filter(function(x){return x.a!==null}).sort(function(a,b){return b.a-a.a});
   var best=r[0],worst=r[r.length-1],pname=(M.periods.find(function(x){return x.id===p})||{}).name||"";
   document.getElementById("home-west").innerHTML=isWest()?westExtras():"";
-  if(isWest()&&g.avg!==null){document.getElementById("home-hero").innerHTML=westHero(g,weekShift,pname)}
+  if(isWest()){document.getElementById("home-hero").innerHTML=westHero(g,weekShift,pname)}
   else document.getElementById("home-hero").innerHTML=g.avg===null?'<div class="card empty" data-tab="notes">Pas encore de notes pour '+esc(pname||"cette période")+'.</div>':
     '<div class="hero" data-tab="notes"><div class="row">'+ring(g.avg)+
     '<div style="flex:1;min-width:0"><h3>Moyenne générale</h3><div class="big">'+esc(pname)+'</div>'+
@@ -1028,7 +1110,7 @@ function renderNotes(){
         '<div class="sub">'+(cnt?cnt+" note"+(cnt>1?"s":"")+" · classe "+fmt(s.cls):"Aucune note")+(coefOf(sid)!==1?" · coef "+fnum(coefOf(sid)):"")+'</div>'+
         (s.avg!==null?'<div class="cmp"><i style="width:'+pa+'%;background:'+col+'"></i>'+(pc!==null?'<em style="left:'+pc+'%"></em>':"")+'</div>':"")+
         '</div><div class="pill num '+lvl(s.avg)+'">'+fmt(s.avg)+'</div></button>'}).join("");
-    el.innerHTML=rows?'<div class="list">'+rows+'</div><div class="note" style="margin:-4px 6px 12px">Barre colorée = ta moyenne, trait blanc = moyenne de la classe.</div>':"";
+    el.innerHTML=rows?'<div class="list">'+rows+'</div><div class="note" style="margin:-4px 6px 12px">Barre colorée = ta moyenne, repère vertical = moyenne de la classe.</div>':"";
   } else {
     var gs=M.grades.filter(function(x){return x.period===p}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
     el.innerHTML=gs.length?'<div class="list">'+gs.map(function(g){
@@ -1075,11 +1157,13 @@ function renderEdt(){
 
 /* ================= DEVOIRS ================= */
 function hwRow(h){
-  return '<div class="hw'+(h.done?" done":"")+'"><button class="chk'+(h.done?" on":"")+'" data-hw="'+esc(h.id)+'" aria-label="Fait">'+ICON_CHECK+'</button>'+
+  return '<div class="hw'+(h.done?" done":"")+'"><button class="chk'+(h.done?" on":"")+'" data-hw="'+esc(h.id)+'" aria-label="Marquer comme terminé" aria-pressed="'+(h.done?'true':'false')+'">'+ICON_CHECK+'</button>'+
     '<div class="txt" data-hwedit="'+esc(h.id)+'"><div class="s"><span class="dot" style="background:'+colorFor(h.subj)+'"></span>'+esc(pretty(h.subj))+(h.files?'<span class="flag">📎 '+h.files+'</span>':"")+'</div><p>'+esc(h.text)+'</p>'+
     (h.pending?'<div class="pend">Envoi à Pronote à la prochaine actualisation</div>':"")+'</div></div>';
 }
 function renderHw(){
+  document.getElementById("hwseg").style.display=isWest()?"none":"";
+  if(isWest()){document.getElementById("fab-hw").style.display=M.pro?"none":"block";renderJournal();return}
   Array.prototype.forEach.call(document.querySelectorAll("#hwseg button"),function(b){b.className=b.getAttribute("data-hwf")===S.hwf?"on":""});
   document.getElementById("fab-hw").style.display=M.pro?"none":"block";
   var t=iso(today0());
@@ -1112,19 +1196,14 @@ function renderVieSco(){
     body+=rows.length?'<div class="list">'+rows.map(function(r){return r.h}).join("")+'</div>':'<div class="card empty">Aucune absence ni retard 👌</div>';
   } else body+='<div class="card empty">Pronote ne donne pas d\'informations de vie scolaire pour ce compte.</div>';
 
-  body+='<div class="sec"><h2>Cantine</h2></div>';
-  var t=iso(today0()),days=(M.menus||[]).filter(function(d){return d.date>=t});
-  if(!days.length)body+='<div class="card empty">'+((M.menus||[]).length?"Plus de menu cette semaine":"Ton lycée ne publie pas le menu sur Pronote")+'</div>';
-  days.forEach(function(d){var l=d.lunch;if(!l)return;
-    var it=[["Entrée",l.entry],["Plat",l.main],["Accomp.",l.side],["Fromage",l.fromage],["Dessert",l.dessert]].filter(function(x){return x[1]&&x[1].length});
-    body+='<div class="card menu"><div class="day">'+esc(relDay(d.date))+'</div><ul>'+it.map(function(x){return '<li><span>'+x[0]+'</span>'+esc(x[1].join(", "))+'</li>'}).join("")+'</ul></div>'});
+  if(isWest())body='<div class="sheriff-welcome"><span class="sheriff-star" aria-hidden="true">★</span><div><span class="west-kicker">Bureau du shérif</span><p>Le registre de vie scolaire</p></div><span class="sheriff-stamp" aria-hidden="true">DOSSIER</span></div>'+body;
   document.getElementById("vs-body").innerHTML=body;
 }
 
 /* ================= feuilles (sheets) ================= */
 var sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),sheetCtx=null;
 function openSheet(html,ctx){sheet.innerHTML='<div class="grab"></div>'+html;sheet.scrollTop=0;ov.className="ov on";sheet.className="sheet on";sheetCtx=ctx||null}
-function closeSheet(){ov.className="ov";sheet.className="sheet";sheetCtx=null}
+function closeSheet(){ov.className="ov";sheet.className="sheet";sheetCtx=null;setTimeout(pump,0)}
 ov.addEventListener("click",closeSheet);
 function top(title,sub){return '<div class="sh-top"><div style="min-width:0"><h2>'+title+'</h2>'+(sub?'<div class="muted" style="font-size:13px;margin-top:3px">'+sub+'</div>':"")+'</div><button class="x" data-act="close" aria-label="Fermer">'+ICON_X+'</button></div>'}
 function subjOptions(sel){var l=subjectsIn(S.period);if(sel&&l.indexOf(sel)<0)l.push(sel);return l.map(function(s){return '<option value="'+esc(s)+'"'+(s===sel?" selected":"")+'>'+esc(pretty(s))+'</option>'}).join("")}
@@ -1364,13 +1443,15 @@ function openSettings(){
 /* ================= navigation ================= */
 var TABS=["accueil","notes","edt","devoirs","viesco"],cur="accueil";
 function show(tab){
-  if(TABS.indexOf(tab)<0)tab="accueil";cur=tab;
+  if(TABS.indexOf(tab)<0)tab="accueil";var before=cur;cur=tab;
+  setScene(tab);if(tab==="devoirs"&&before!==tab){journalOpen=false;journalDay=iso(today0());renderHw()}
+  if(tab==="viesco")renderVieSco();
   TABS.forEach(function(t){document.getElementById("v-"+t).className="view"+(t===tab?" on":"")});
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.className=b.getAttribute("data-tab")===tab?"on":""});
   window.scrollTo(0,0);
   try{if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}catch(e){}
 }
-function renderAll(){buildModel();renderHome();renderNotes();renderEdt();renderHw();renderVieSco();if(isWest())setTimeout(checkEvents,0)}
+function renderAll(){buildModel();setScene(cur||"accueil");renderHome();renderNotes();renderEdt();renderHw();renderVieSco();if(isWest())setTimeout(checkEvents,0)}
 
 function toggleHw(id){
   if(M.pro){var h=M.homework.find(function(x){return x.id===id});if(!h)return;
@@ -1381,6 +1462,8 @@ function toggleHw(id){
 }
 
 document.addEventListener("click",function(e){
+  var story=e.target.closest("[data-story]");if(story){playStory(story.getAttribute("data-story"));return}
+  var page=e.target.closest("[data-journal-step]");if(page){moveJournal(+page.getAttribute("data-journal-step"));return}
   var cp=e.target.closest("[data-companion]");
   if(cp){W().name=cp.getAttribute("data-companion");save();renderAll();openCrew();return}
   var tl=e.target.closest("[data-th],[data-accent],[data-hero],[data-pack],[data-wname],[data-wintro],[data-wsound]");
@@ -1402,6 +1485,7 @@ document.addEventListener("click",function(e){
   if((a=el.getAttribute("data-sort"))){S.sort=a;save();renderNotes();return}
   if((a=el.getAttribute("data-hwf"))){S.hwf=a;save();renderHw();return}
   if((a=el.getAttribute("data-hw"))){toggleHw(a);
+    if(isWest()){lastHwUndo=a;if(el.getAttribute("data-close"))closeSheet();renderAll();return}
     if(el.getAttribute("data-close")){closeSheet();renderAll();return}
     el.classList.toggle("on");var row=el.parentNode;if(row&&row.classList)row.classList.toggle("done");
     setTimeout(function(){renderAll()},350);return}
@@ -1424,6 +1508,11 @@ document.addEventListener("click",function(e){
     else if(a==="customize")openCustomize();
     else if(a==="trophies")openTrophies();
     else if(a==="crew")openCrew();
+    else if(a==="stories")openStories();
+    else if(a==="journal-open"){journalDay=iso(today0());journalOpen=true;journalTurn="turn-forward";renderHw()}
+    else if(a==="journal-close"){journalOpen=false;renderHw()}
+    else if(a==="journal-today"){journalDay=iso(today0());journalTurn="turn-forward";renderHw()}
+    else if(a==="journal-undo"){var undo=lastHwUndo;lastHwUndo=null;if(undo)toggleHw(undo);renderAll()}
     else if(a==="west-line"){W().dailyLine={key:iso(today0())+":"+companion().id+":"+CarnetWest.revision,text:speech("tip")};save();renderHome()}
     else if(a==="west-intro"){closeSheet();showIntro()}
     else if(a==="west-test"){closeSheet();actx();RQ.unshift({type:"grade",g:{subj:"Mathématiques",title:"Contrôle (test)",v:17,out:20,status:null,date:iso(today0())},rec:true});pump()}
@@ -1441,6 +1530,7 @@ document.addEventListener("click",function(e){
       else{el.setAttribute("data-armed","1");el.textContent="Sûr ? Tes notes saisies seront effacées";el.className="btn danger"}}
   }
 });
+document.addEventListener("change",function(e){if(e.target.id==="journal-date"&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){journalDay=e.target.value;journalTurn="turn-forward";renderJournal()}});
 window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
 document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".poster[role=button]")){e.preventDefault();show("notes")}});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){renderAll();maybeSync()}});

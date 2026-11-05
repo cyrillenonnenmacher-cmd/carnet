@@ -1,5 +1,21 @@
 # Carnet — Les dernières lueurs
 
+## Chroniques et carnets — version 3
+
+- Douze épisodes originaux : quatre pour le Veilleur (la lettre à son frère), quatre pour Rose (les cartes de sa mère), quatre pour Elias (le convoi de novembre). Les trois histoires se rejoignent. Scènes illustrées animées légèrement, avec dialogues à avancer, bouton Passer, navigation clavier et relecture dans « Le journal des compagnons ».
+- Un chapitre initial par personnage à la rentrée. Les suivants s'ouvrent à partir d'octobre, décembre et mars, avec des critères de notes, progression de deux points entre deux notes d'une matière ou devoirs terminés. Tous disposent d'une date de déblocage de secours, respectivement novembre, janvier et mai. Les conditions exactes apparaissent dans le journal.
+- Les notes utilisées pour les conditions sont limitées à l'année scolaire courante (septembre–août), jusqu'à aujourd'hui. Les déblocages acquis sont conservés, même si une note disparaît ensuite. La progression est locale, séparée par compte et année ; la démo est indépendante de Pronote. Une seule nouvelle scène s'ouvre automatiquement par session, les autres restent à découvrir dans le journal. Les résultats déjà présents au premier lancement ouvrent les épisodes sans lancer une série de cinématiques.
+- Trois nouveaux portraits autonomes, dont une mâchoire plus naturelle pour le Veilleur. Cinq décors verticaux optimisés pour l'iPhone et une texture d'affiche ancienne. La typographie décorative utilise les polices locales, avec les consignes et chiffres gardés lisibles.
+- Carnet de devoirs : couverture ouvrable à aujourd'hui, une page par jour (week-ends inclus), précédent/suivant, choix de date et retour à aujourd'hui. Une case cochée disparaît immédiatement, avec annulation de la dernière action. Les modifications Pronote restent en attente dans le mécanisme existant et sont signalées sous la page.
+- Vie scolaire transformée en bureau du shérif, avec tampon animé respectant la réduction des animations. Cantine retirée de l'interface et de la collecte. Champ de données menus conservé vide pour compatibilité.
+- Accueil : « Hey », vraie texture d'affiche avec bordure imprimée, titre en caractères western. Notes : registre aux tons papier et cuir. EDT : billets de passage sur fond de gare.
+
+### Vérifications de cette version
+
+`npm test` inclut désormais les déblocages saisonniers et sur résultats, leur persistance sans doublons, la séparation démo/Pronote, l'expiration du jeton sans perte de progression, la sélection de pages, le masquage immédiat des devoirs terminés, l'annulation et la conservation des actions en attente de synchronisation. Les ressources du cache hors ligne sont vérifiées sur disque. Ce sont des tests Node et de rendu HTML dans un environnement simulé, pas une validation graphique Safari.
+
+Sur iPhone, vérifier également : le cadrage des cinq décors, le texte agrandi, les changements de page et le sélecteur de date, une scène complète puis son bouton Passer, le journal en mode démo puis avec Pronote, et le fonctionnement hors ligne après chargement. Les nouvelles images utilisées totalisent environ 1 Mo, hors saloon et icônes existantes ; aucune vidéo ni bibliothèque lourde n'a été ajoutée.
+
 La direction visuelle approuvée est intégrée à l'ambiance Far West : portraits du Veilleur, de Rose et d'Elias, palette crépusculaire, façade photographique de saloon et icônes à deux revolvers croisés. Les portraits et l'icône sont extraits de la proposition approuvée ; le décor du saloon a été généré pour cette interface.
 
 Sur l'accueil, « Rencontrer les compagnons » permet de choisir un personnage et lire son histoire. Le choix est conservé sur cet appareil. Chaque personnage possède ses propres salutations, réactions aux notes, conseils et conclusions : 159 répliques au total, rangées dans des sacs mélangés persistants. Une phrase ne revient pas avant l'épuisement de sa catégorie ; la première phrase du cycle suivant diffère de la dernière. Le conseil reste stable pendant la journée, sauf si on touche « Une autre pensée ».

@@ -2,15 +2,15 @@
 (function () {
   "use strict";
   var characters = [
-    {id:"veilleur",name:"Le Veilleur",role:"Pas bavard, mais il reste",bio:"Il a travaillé dans assez de ranchs pour ne plus les compter. Il râle quand le café est froid, répare ce qui traîne et ne part jamais avant d’avoir aidé à ranger.",image:"veilleur.webp"},
-    {id:"rose",name:"Rose",role:"Elle dit ce qu’elle pense",bio:"Rose connaît tout le monde en ville, même ceux qu’elle prétend éviter. Elle triche aux cartes quand Elias regarde ailleurs. Pour le reste, on peut compter sur elle.",image:"rose.webp"},
-    {id:"elias",name:"Elias",role:"Il en a vu d’autres",bio:"Elias a passé trente ans à conduire des convois. Aujourd’hui, il préfère sa chaise près du poêle. Il raconte souvent les mêmes histoires, mais change la fin quand Rose se moque de lui.",image:"elias.webp"}
+    {id:"veilleur",name:"Le Veilleur",role:"Pas bavard, mais il reste",bio:"Il a travaillé dans assez de ranchs pour ne plus les compter. Il râle quand le café est froid, répare ce qui traîne et ne part jamais avant d’avoir aidé à ranger.",image:"veilleur-v3.webp"},
+    {id:"rose",name:"Rose",role:"Elle dit ce qu’elle pense",bio:"Rose connaît tout le monde en ville, même ceux qu’elle prétend éviter. Elle triche aux cartes quand Elias regarde ailleurs. Pour le reste, on peut compter sur elle.",image:"rose-v3.webp"},
+    {id:"elias",name:"Elias",role:"Il en a vu d’autres",bio:"Elias a passé trente ans à conduire des convois. Aujourd’hui, il préfère sa chaise près du poêle. Il raconte souvent les mêmes histoires, mais change la fin quand Rose se moque de lui.",image:"elias-v3.webp"}
   ];
   function lines(s){return s.split("|");}
   var bank = {
     veilleur:{
-      morning:lines("Salut. T’es déjà debout ?|Entre. Fais pas attention au désordre.|Ah, te voilà. Attends, je pose ma tasse.|Bien dormi ? Bon. Voyons ce que t’as aujourd’hui.|Je pensais avoir cinq minutes tranquille. Allez, approche."),
-      day:lines("Tiens. Comment ça s’est passé ?|Salut. Pose tes affaires.|J’allais sortir. Mais j’ai une minute.|Ah, c’est toi. Qu’est-ce qu’on a ?|Entre donc. Reste pas dans le passage."),
+      morning:lines("Hey. T’es déjà debout ?|Entre. Fais pas attention au désordre.|Ah, te voilà. Attends, je pose ma tasse.|Bien dormi ? Bon. Voyons ce que t’as aujourd’hui.|Je pensais avoir cinq minutes tranquille. Allez, approche."),
+      day:lines("Tiens. Comment ça s’est passé ?|Hey. Pose tes affaires.|J’allais sortir. Mais j’ai une minute.|Ah, c’est toi. Qu’est-ce qu’on a ?|Entre donc. Reste pas dans le passage."),
       evening:lines("T’es encore là ? Bon, montre-moi ça.|J’allais fermer. Entre quand même.|Longue journée, hein ?|Assieds-toi. Je vais pas te retenir longtemps.|On regarde ça, et après tu files dormir."),
       top:lines("{n} en {s} ? Eh ben.|Bon sang. {n}. T’as fait fort.|Ça, c’est du bon boulot. Vraiment.|Je vais pas te faire un discours. Bravo.|{n} en {s}. Tu peux être content de toi."),
       good:lines("{n} en {s}. C’est bien.|Bon. Là, j’ai rien à redire.|T’as bien bossé en {s}, on dirait.|{n}. Ça me plaît, ça.|Ouais. Une bonne note. T’as le droit de sourire."),
@@ -21,8 +21,8 @@
       closer:lines("Bon. File.|Allez, à plus tard.|Ça ira pour le moment.|Je te retiens pas.|Tu sais où me trouver.")
     },
     rose:{
-      morning:lines("Ah, enfin ! Non, je plaisante, je viens d’arriver.|Salut ! Prêt ? Moi, pas tout à fait.|T’as vu l’heure ? Allez, on regarde vite fait.|Bonjour toi. Qu’est-ce qu’on a au programme ?|Je te préviens, avant le café je suis pas très aimable."),
-      day:lines("Tiens donc. Des nouvelles ?|Fais voir ton carnet.|Ça va ? T’as une drôle de tête.|Salut ! Viens, j’ai gardé ta chaise.|Alors ? Raconte. Enfin, montre-moi les notes d’abord."),
+      morning:lines("Ah, enfin ! Non, je plaisante, je viens d’arriver.|Hey ! Prêt ? Moi, pas tout à fait.|T’as vu l’heure ? Allez, on regarde vite fait.|Bonjour toi. Qu’est-ce qu’on a au programme ?|Je te préviens, avant le café je suis pas très aimable."),
+      day:lines("Tiens donc. Des nouvelles ?|Fais voir ton carnet.|Ça va ? T’as une drôle de tête.|Hey ! Viens, j’ai gardé ta chaise.|Alors ? Raconte. Enfin, montre-moi les notes d’abord."),
       evening:lines("Tu bosses encore ? T’es courageux. Ou en retard.|On finit ça et on arrête, d’accord ?|Ah, te voilà. Je croyais que t’étais déjà couché.|Bon, montre. Après, je veux plus entendre parler de devoirs.|Je te fais le résumé. Version courte, promis."),
       top:lines("{n} en {s} ! Ah oui, quand même.|Eh ben. Tu m’avais pas dit que t’étais bon à ce point-là.|Attends… {n} ? Fais voir. Ah oui.|Bon, d’accord. Là, tu m’impressionnes.|T’as vu cette note en {s} ? Évidemment que tu l’as vue."),
       good:lines("{n} en {s}. Pas mal du tout !|Voilà. Ça, je prends.|Bon boulot en {s}. Vraiment.|{n}. Tu vois, ça valait le coup.|Tu peux arrêter de faire cette tête. C’est une bonne note."),
@@ -46,7 +46,7 @@
     }
   };
   /* Revision invalidates old bags and cached daily text on this device. */
-  var revision=2;
+  var revision=3;
   function draw(state,id,kind,random){
     random=random||Math.random;
     var pool=bank[id][kind],key=id+":"+kind;
