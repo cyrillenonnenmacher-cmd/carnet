@@ -1,7 +1,8 @@
 // Garde l'appli disponible hors ligne. Réseau d'abord, cache en secours.
 // Les appels /api ne passent jamais par le cache.
-const C = "carnet-shell-v3";
+const C = "carnet-shell-v4-western";
 const SHELL = ["/", "/index.html", "/jsQR.js", "/icon-180.png", "/manifest.webmanifest", "/fonts/rye.woff2", "/fonts/special-elite.woff2"];
+SHELL.push("/western.css", "/western.js", "/western/veilleur.webp", "/western/rose.webp", "/western/elias.webp", "/western/saloon.webp", "/icon-192.png", "/icon-512.png");
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -14,6 +15,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)
       .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request, cp)); } return r; })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match("/index.html")))
+      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === "navigate" ? caches.match("/index.html") : Response.error())))
   );
 });
+

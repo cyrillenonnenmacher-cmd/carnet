@@ -326,6 +326,8 @@ body.western #dust{display:block}
 @keyframes spinin{from{transform:scale(0) rotate(-180deg)}}
 @media (prefers-reduced-motion: reduce){.scene .door,.scene .who-big{transition:none}.tumble,.shake,.react .gcardbig{animation:none}}
 </style>
+<link rel="stylesheet" href="western.css">
+<script src="western.js"></script>
 </head>
 <body>
 <div id="bgimg"></div>
@@ -500,6 +502,8 @@ function load(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
+if(!S.theme)S.theme={pack:"western"};
+if(!S.theme.pack)S.theme.pack="western";
 if(!S.pro.deviceUUID){S.pro.deviceUUID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"carnet-"+uid()+uid()+uid();save()}
 
 /* ================= personnalisation ================= */
@@ -547,7 +551,7 @@ function openCustomize(){
   function segOpts(attr,cur,opts){return '<div class="seg" style="margin:0">'+opts.map(function(o){return '<button data-'+attr+'="'+o[0]+'" class="'+(cur===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
   openSheet(top("Personnaliser","Les changements s'appliquent tout de suite")+
     '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"western":"none",[["none","Classique"],["western","Far West"]])+'</div>'+
-    (west?'<div class="field"><label>Ton hors-la-loi</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n.split(" ")[0]]}))+'</div>'+
+    (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
       '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Coups de feu, pièces, vent… Normalement muets quand ton iPhone est en mode silencieux.</div></div>'+
       '<div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-act="west-intro">Revoir l\'intro</button><button class="btn ghost" data-act="west-test">Tester une note</button></div>'+
@@ -582,20 +586,20 @@ function openCustomize(){
 }
 
 /* ================= ambiance Far West (personnage original) ================= */
-var WEST_NAMES=["Silas Crowe","Eli Rourke","Jeb Holloway"];
-function W(){if(!S.west)S.west={name:WEST_NAMES[0],intro:"daily",sound:true,seen:null,ach:{},src:null,lastIntro:null};return S.west}
+var WEST_NAMES=["Le Veilleur","Rose","Elias"];
+function W(){if(!S.west)S.west={name:WEST_NAMES[0],intro:"daily",sound:true,seen:null,ach:{},src:null,lastIntro:null};if(WEST_NAMES.indexOf(S.west.name)<0)S.west.name=WEST_NAMES[0];return S.west}
+function companion(){return CarnetWest.characters[WEST_NAMES.indexOf(W().name)]}
+function speech(kind){var line=CarnetWest.draw(W(),companion().id,kind);save();return line}
+function crewHtml(){return '<div class="west-crew">'+CarnetWest.characters.map(function(c){return '<button class="west-person" data-companion="'+c.name+'" aria-pressed="'+(c.name===W().name)+'"><img src="western/'+c.image+'" alt="" loading="lazy"><b>'+c.name+'</b><small>'+c.role+'</small></button>'}).join("")+'</div>'}
+function openCrew(){openSheet(top("Les compagnons","Trois regards sur la même aventure")+crewHtml()+'<p class="west-bio">'+esc(companion().bio)+'</p><button class="btn ghost" data-act="west-intro">Entrer dans le saloon</button>')}
+function coverHtml(){var c=companion();return '<div class="west-cover '+c.id+'"><img src="western/'+c.image+'" alt="Portrait de '+c.name+'" fetchpriority="high"><div class="west-cover-copy"><span class="west-kicker">Carnet · Les dernières lueurs</span><h2>'+c.name+'</h2><p>'+c.role+' · Ton compagnon de route</p><button class="west-link" data-act="crew">Rencontrer les compagnons →</button></div></div>'}
+
 function isWest(){return !!(S.theme&&S.theme.pack==="western")}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function fillv(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!==undefined?v[k]:m})}
 
-function outlaw(){return '<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-  '<path d="M18 220 Q26 162 70 148 L100 178 L130 148 Q174 162 182 220 Z" fill="#1a0f08"/>'+
-  '<path d="M84 146 L100 180 L116 146 L108 142 L100 156 L92 142 Z" fill="#3a2414"/>'+
-  '<rect x="86" y="118" width="28" height="30" rx="8" fill="#1a0f08"/><ellipse cx="100" cy="100" rx="25" ry="29" fill="#1a0f08"/>'+
-  '<path d="M73 102 Q100 128 127 102 L129 116 Q100 146 71 116 Z" fill="#7a2a12"/><path d="M80 112 Q100 124 120 112" stroke="#5a1d0c" stroke-width="2" fill="none"/>'+
-  '<ellipse cx="89" cy="92" rx="4.5" ry="1.8" fill="#f2d9a6"/><ellipse cx="111" cy="92" rx="4.5" ry="1.8" fill="#f2d9a6"/>'+
-  '<path d="M64 72 C62 44 80 30 100 33 C120 30 138 44 136 72 Z" fill="#1a0f08"/><path d="M86 36 Q100 46 114 36" stroke="#2e1a0c" stroke-width="3" fill="none"/>'+
-  '<rect x="64" y="62" width="72" height="9" fill="#5a3a20"/><path d="M16 76 Q100 50 184 76 Q160 88 100 86 Q40 88 16 76 Z" fill="#1a0f08"/></svg>'}
+function outlaw(){return '<img class="outlaw-photo" src="western/'+companion().image+'" alt="" decoding="async">'}
+
 var HOLE='<svg class="hole" viewBox="0 0 46 46"><circle cx="23" cy="23" r="10" fill="none" stroke="#3a2414" stroke-width="2"/><circle cx="23" cy="23" r="6.5" fill="#1a0f08"/><path d="M23 12 L21 1 M34 23 L45 21 M23 34 L25 45 M12 23 L1 25 M31 15 L39 7 M15 31 L7 39 M31 31 L37 40" stroke="#3a2414" stroke-width="1.4"/></svg>';
 function starSvg(){var p=[];for(var i=0;i<12;i++){var r=i%2?14:32,a=Math.PI/6*i-Math.PI/2;p.push((34+r*Math.cos(a)).toFixed(1)+","+(34+r*Math.sin(a)).toFixed(1))}
   return '<svg class="starburst" viewBox="0 0 68 68"><polygon points="'+p.join(" ")+'" fill="#d4a24a" stroke="#6b4a14" stroke-width="2"/><circle cx="34" cy="34" r="8" fill="#b3812f"/></svg>'}
@@ -693,16 +697,18 @@ function sayHtml(t){return '<div class="say"><div class="avatar">'+outlaw()+'</d
 function westHero(g,weekShift,pname){
   var name=S.name||(M.user&&M.user.name?M.user.name.split(" ").slice(-1)[0]:"Toi");
   var prime=g.avg===null?0:Math.round(g.avg*100),d=(g.avg!==null&&weekShift!==null)?g.avg-weekShift:null;
-  return '<div class="poster" data-tab="notes"><div class="pw">WANTED</div><div class="ps">pour excellence scolaire</div><div class="pn">'+esc(name)+'</div>'+
+  return coverHtml()+'<div class="poster" data-tab="notes" role="button" tabindex="0" aria-label="Voir les notes"><div class="pw">WANTED</div><div class="ps">pour excellence scolaire</div><div class="pn">'+esc(name)+'</div>'+
     '<div class="pl">Moyenne générale · '+esc(pname)+'</div><div class="pavg num">'+fmt(g.avg)+'<small>/20</small></div>'+
     '<div class="pp">PRIME : '+prime.toLocaleString("fr-FR")+' $</div><div class="prow">'+
     (d!==null&&Math.abs(d)>=.005?'<span class="pc '+(d>0?"up":"down")+'">'+(d>0?"+":"")+fmt(d)+' en 7 j</span>':"")+(g.cls!==null&&g.cls!==undefined?'<span class="pc">Classe '+fmt(g.cls)+'</span>':"")+'</div>'+
     '<div class="pf">'+(g.src==="pronote"?"Moyenne donnée par Pronote":"Moyenne recalculée par Carnet")+'</div></div>';
 }
 function westExtras(){
-  var tip=TIPS[Math.floor(Date.now()/86400000)%TIPS.length],w=W();
+  var w=W(),tipKey=iso(today0())+":"+companion().id;
+  if(!w.dailyLine||w.dailyLine.key!==tipKey){w.dailyLine={key:tipKey,text:speech("tip")};save()}
+  var tip=w.dailyLine.text;
   var n=ACH.filter(function(a){return w.ach&&w.ach[a.id]}).length;
-  return sayHtml(tip)+'<div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
+  return sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Une autre pensée ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
     ACH.map(function(a){var on=w.ach&&w.ach[a.id];return '<button class="troph'+(on?" on":"")+'" data-act="trophies"><i>'+a.i+'</i>'+esc(a.n)+'</button>'}).join("")+'</div>';
 }
 function openTrophies(){
@@ -740,11 +746,11 @@ function showReaction(ev){
   if(ev.type==="grade"){
     var g=ev.g,v=g.v===null||g.v===undefined?null:g.v/g.out*20,s=pretty(g.subj);
     var kind=v===null?"none":v>=16?"top":v>=14?"good":v>=10?"ok":"low";
-    var line=fillv(pick(POOLS[kind]),{n:v===null?"":fnum(g.v)+"/"+fnum(g.out),s:s});if(ev.rec)line=pick(RECORD)+" "+line;
+    var line=fillv(speech(kind),{n:v===null?"":fnum(g.v)+"/"+fnum(g.out),s:s});if(ev.rec)line=pick(RECORD)+" "+line;
     var stamp={top:"MORT OU VIF",good:"BEAU TIR",ok:"ÇA PASSE",low:"À REVOIR",none:""}[kind];
     html='<div class="gcardbig">'+(ev.rec?starSvg():"")+'<div class="gs">'+esc(s)+'</div><div class="gv num">'+(v===null?esc(g.status||"–"):fnum(g.v)+'<small>/'+fnum(g.out)+'</small>')+'</div><div class="gt">'+esc(g.title)+'</div>'+
       (stamp?'<div class="stamp">'+stamp+'</div>':"")+(kind==="top"?HOLE:"")+'</div>'+sayHtml(line)+'<button class="next">Continuer</button>';
-    fx=function(f){if(kind==="top"){sfx("shot",f);fxFlash();el.classList.add("shake")}else if(kind==="low"){sfx("wind",f);fxTumble()}else sfx("coin",f);if(ev.rec)setTimeout(function(){sfx("star",f)},380)};
+    fx=function(f){if(kind==="top"){sfx("shot",f);if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){sfx("wind",f);fxTumble()}else sfx("coin",f);if(ev.rec)setTimeout(function(){sfx("star",f)},380)};
   } else if(ev.type==="ach"){
     html='<div class="gcardbig"><div class="gs">Tableau de chasse</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
     fx=function(f){sfx("star",f)};
@@ -761,7 +767,7 @@ function showReaction(ev){
 function introDue(){var w=W();if(!isWest()||w.intro==="never")return false;if(w.intro==="always")return true;return w.lastIntro!==iso(today0())}
 function introLines(){
   var hr=new Date().getHours(),t=today0(),p=S.period,g=headline(p),out=[];
-  out.push(pick(hr<11?GREET_M:hr<18?GREET_D:GREET_E));
+  out.push(speech(hr<11?"morning":hr<18?"day":"evening"));
   var hol=holidayOn(iso(t));if(hol)out.push("Pour l'instant c'est "+hol.toLowerCase().replace(/^vacances/,"les vacances")+". Range les cahiers et respire un peu.");
   if(g.avg!==null){
     var c="";for(var i=0;i<AVG_C.length;i++)if(g.avg>=AVG_C[i][0]){c=AVG_C[i][1];break}
@@ -779,27 +785,32 @@ function introLines(){
   var hw=M.homework.filter(function(h){return !h.done&&h.due>iso(t)&&h.due<=lim});
   if(hw.length){var subs=[];hw.forEach(function(h){var n=pretty(h.subj);if(subs.indexOf(n)<0)subs.push(n)});out.push(hw.length+" devoir"+(hw.length>1?"s":"")+" pour "+relDay(lim).toLowerCase()+" : "+subs.join(", ")+".")}
   else if(!hol)out.push("Rien à rendre pour "+relDay(lim).toLowerCase()+". Profite du feu de camp.");
-  out.push(pick(CLOSERS));
+  out.push(speech("closer"));
   return out;
 }
 function showIntro(){
   introOn=true;var w=W();w.lastIntro=iso(today0());save();
-  var lines=introLines(),el=document.createElement("div");el.className="scene";
+  var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Le saloon");
   el.innerHTML='<div class="sun"></div><svg class="mesa" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 120 L40 120 L52 88 L112 88 L124 120 L188 126 L208 66 L292 66 L306 118 L400 110 L400 200 L0 200Z" fill="#3b1a0b"/><path d="M0 160 Q100 138 200 156 T400 148 L400 200 L0 200Z" fill="#24100a"/></svg>'+
-    '<div class="who-big">'+outlaw()+'</div><div class="doors"><div class="door l"></div><div class="door r"></div></div><div class="sign">CARNET</div><div class="tap">TOUCHE POUR ENTRER</div>'+
+    '<div class="who-big">'+outlaw()+'</div><div class="doors"><div class="door l"></div><div class="door r"></div></div><div class="sign">CARNET</div><button class="tap">ENTRER DANS LE SALOON</button>'+
     '<button class="skip">Passer</button><div class="talk"><div class="bubble"><b class="who">'+esc(w.name)+'</b><span class="tx"></span></div><button class="next">Suite</button></div>';
   document.body.appendChild(el);
-  var tx=el.querySelector(".tx"),nb=el.querySelector(".next"),i=-1,typing=null,full="";
-  function close(){clearInterval(typing);el.style.transition="opacity .4s";el.style.opacity="0";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);introOn=false;pump()},420)}
+  var previousFocus=document.activeElement;el.querySelector(".tap").focus();
+  var tx=el.querySelector(".tx"),nb=el.querySelector(".next"),i=-1,typing=null,opening=null,closed=false,full="";
+  el.addEventListener("keydown",function(e){if(e.key==="Escape"){close();return}if(e.key==="Tab"){var nodes=el.classList.contains("open")?[el.querySelector(".skip"),nb]:[el.querySelector(".skip"),el.querySelector(".tap")];e.preventDefault();nodes[document.activeElement===nodes[0]?1:0].focus()}});
+  function close(){if(closed)return;closed=true;clearTimeout(opening);clearInterval(typing);if(previousFocus&&previousFocus.focus)previousFocus.focus();el.style.transition="opacity .4s";el.style.opacity="0";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);introOn=false;pump()},420)}
   function step(){
+    if(closed)return;
     if(typing){clearInterval(typing);typing=null;tx.textContent=full;return}
     i++;if(i>=lines.length){close();return}
     full=lines[i];var k=0;tx.textContent="";nb.textContent=i===lines.length-1?"En selle →":"Suite";
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){tx.textContent=full;return}
     typing=setInterval(function(){k+=2;tx.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null}},26);
   }
   el.addEventListener("click",function(e){
     if(e.target.closest(".skip")){actx();close();return}
-    if(!el.classList.contains("open")){actx();sfx("whoosh",true);el.classList.add("open");setTimeout(step,1150);return}
+    if(!el.classList.contains("open")){actx();sfx("whoosh",true);el.classList.add("open");opening=setTimeout(function(){opening=null;step();nb.focus()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1150);return}
+    if(opening)return;
     step();
   });
 }
@@ -1388,6 +1399,8 @@ function toggleHw(id){
 }
 
 document.addEventListener("click",function(e){
+  var cp=e.target.closest("[data-companion]");
+  if(cp){W().name=cp.getAttribute("data-companion");save();renderAll();openCrew();return}
   var tl=e.target.closest("[data-th],[data-accent],[data-hero],[data-pack],[data-wname],[data-wintro],[data-wsound]");
   if(tl){var v;
     if((v=tl.getAttribute("data-pack"))){var ww=W();if(v==="western"&&!isWest())ww.seen=null;setTheme("pack",v);renderAll();openCustomize();return}
@@ -1428,6 +1441,8 @@ document.addEventListener("click",function(e){
     else if(a==="settings")openSettings();
     else if(a==="customize")openCustomize();
     else if(a==="trophies")openTrophies();
+    else if(a==="crew")openCrew();
+    else if(a==="west-line"){W().dailyLine={key:iso(today0())+":"+companion().id,text:speech("tip")};save();renderHome()}
     else if(a==="west-intro"){closeSheet();showIntro()}
     else if(a==="west-test"){closeSheet();actx();RQ.unshift({type:"grade",g:{subj:"Mathématiques",title:"Contrôle (test)",v:17,out:20,status:null,date:iso(today0())},rec:true});pump()}
     else if(a==="bg-remove"){try{localStorage.removeItem(BG_KEY)}catch(x){}bgCache=null;applyTheme();openCustomize()}
@@ -1445,6 +1460,7 @@ document.addEventListener("click",function(e){
   }
 });
 window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".poster[role=button]")){e.preventDefault();show("notes")}});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){renderAll();maybeSync()}});
 
 applyTheme();
@@ -1458,3 +1474,4 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.ser
 </script>
 </body>
 </html>
+

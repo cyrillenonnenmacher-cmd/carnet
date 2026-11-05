@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = +process.env.PORT || 3000;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
@@ -31,3 +31,4 @@ http.createServer(async (req, res) => {
   res.setHeader("Content-Type", TYPES[path.extname(p)] || "application/octet-stream");
   fs.createReadStream(p).pipe(res);
 }).listen(PORT, () => console.log(`Carnet sur http://localhost:${PORT} ${process.env.CARNET_MOCK === "1" ? "(faux Pronote)" : ""}`));
+
