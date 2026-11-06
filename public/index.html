@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Carnet">
-<meta name="theme-color" content="#0b0b12">
+<meta name="apple-mobile-web-app-title" content="Holocarnet">
+<meta name="theme-color" content="#080f17">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Carnet — ma vie scolaire</title>
+<title>Holocarnet — ton journal de bord</title>
 <style>
 :root{
   --bg:#0b0b12; --card:#15151f; --card2:#1d1d2a; --line:rgba(255,255,255,.07);
@@ -236,98 +236,9 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 .okmsg{color:var(--good);font-size:13px;margin:6px 2px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-80px);z-index:50;background:var(--toastbg);border:1px solid var(--line);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap}
 .toast.on{transform:translate(-50%,0)}
-/* ===== Ambiance Far West ===== */
-@font-face{font-family:"Rye";src:url(fonts/rye.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Special Elite";src:url(fonts/special-elite.woff2) format("woff2");font-display:swap}
-body.western{--bg:#17100a;--card:#241910;--card2:#322316;--line:rgba(240,210,160,.13);--txt:#f2e4cc;--mut:#b39a78;--mut2:#7d6a52;
-  --good:#a5cf6a;--mid:#e6a83e;--bad:#e8603f;--sheet:#1d140c;--tabbar:rgba(23,16,10,.9);--toastbg:#3a2a1a;--shadow:rgba(0,0,0,.5);
-  background-color:#17100a;
-  background-image:radial-gradient(ellipse at 50% -10%,rgba(214,140,60,.22),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .75 0 0 0 0 .55 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment:scroll}
-body.western.hasbg{background:transparent}
-body.western h1,body.western .sec h2,body.western .sheet h2{font-family:"Rye",Georgia,serif;font-weight:400;letter-spacing:.01em}
-body.western h1{font-size:28px}
-body.western .hd small,body.western .dgroup{font-family:"Special Elite",Georgia,serif;letter-spacing:.06em}
-body.western .card,body.western .list,body.western .gcard,body.western .course .c,body.western .kpi{box-shadow:inset 0 0 0 1px rgba(240,210,160,.04),0 2px 10px rgba(0,0,0,.25)}
-body.western .pill,body.western .gcard .v,body.western .course .cn{font-family:"Rye",Georgia,serif;font-weight:400}
-body.western .tabs button{font-family:"Special Elite",Georgia,serif;font-size:11px}
-#dust{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
-body.western #dust{display:block}
-
-/* avis de recherche (carte moyenne) */
-.poster{position:relative;margin:6px 6px 16px;padding:16px 16px 14px;text-align:center;color:#2b1a0e;border-radius:4px;transform:rotate(-1.2deg);
-  background:#e8d4a8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 50px rgba(110,70,25,.45)}
-.poster:before,.poster:after{content:"";position:absolute;top:9px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b9b2a6,#4a4038);box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.poster:before{left:10px}.poster:after{right:10px}
-.poster .pw{font-family:"Rye",Georgia,serif;font-size:46px;line-height:1;letter-spacing:.06em}
-.poster .ps{font-family:"Special Elite",Georgia,serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;border-top:2px solid #2b1a0e;border-bottom:2px solid #2b1a0e;padding:4px 0;margin:8px 8px 10px}
-.poster .pn{font-family:"Rye",Georgia,serif;font-size:20px;margin-bottom:4px}
-.poster .pavg{font-family:"Rye",Georgia,serif;font-size:56px;line-height:1}
-.poster .pavg small{font-size:20px}
-.poster .pl{font-family:"Special Elite",Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.poster .pp{font-family:"Rye",Georgia,serif;font-size:26px;color:#7a2a12;margin-top:6px}
-.poster .prow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px}
-.poster .pc{font-family:"Special Elite",Georgia,serif;font-size:12.5px;border:1.5px solid #2b1a0e;border-radius:3px;padding:2px 7px}
-.poster .pc.up{color:#2f5d14;border-color:#2f5d14}.poster .pc.down{color:#8b2512;border-color:#8b2512}
-.poster .pf{font-family:"Special Elite",Georgia,serif;font-size:11px;opacity:.6;margin-top:8px}
-
-/* personnage + bulles */
-.say{display:flex;gap:10px;align-items:flex-end}
-.avatar{width:54px;height:58px;flex:none;border-radius:12px;background:linear-gradient(180deg,#e09a3c,#8a3a14);overflow:hidden;border:1px solid rgba(240,210,160,.25)}
-.avatar svg{width:100%;height:100%;display:block}
-.bubble{position:relative;flex:1;background:#efe0bf;color:#2b1a0e;border-radius:14px 14px 14px 4px;padding:10px 12px;font-family:"Special Elite",Georgia,serif;font-size:14.5px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.bubble b.who{display:block;font-family:"Rye",Georgia,serif;font-weight:400;font-size:13px;color:#7a2a12;margin-bottom:2px}
-.trophies{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px}
-.troph{flex:none;width:74px;text-align:center;font-size:10.5px;color:var(--mut);font-family:"Special Elite",Georgia,serif}
-.troph i{display:flex;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:24px;background:var(--card);border:1px dashed var(--mut2);filter:grayscale(1);opacity:.45}
-.troph.on{color:var(--txt)}
-.troph.on i{filter:none;opacity:1;border:2px solid #d4a24a;background:radial-gradient(circle,#4a3418,#241910)}
-
-/* intro et réactions */
-.scene{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;overflow:hidden;background:linear-gradient(180deg,#24120a 0%,#6e2c10 45%,#d2862f 78%,#e9b45a 100%);display:flex;flex-direction:column;justify-content:flex-end;-webkit-user-select:none;user-select:none}
-.scene .sun{position:absolute;left:50%;top:52%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle,#fff1c2,#f2b04a 60%,rgba(242,176,74,0) 72%)}
-.scene .mesa{position:absolute;left:0;right:0;bottom:0;height:42%}
-.scene .doors{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;perspective:900px;z-index:5}
-.scene .door{flex:1;background:repeating-linear-gradient(90deg,#5a3418 0 22px,#4a2a12 22px 24px);border:6px solid #2e190b;transition:transform .9s cubic-bezier(.3,.7,.2,1);display:flex;align-items:center;justify-content:center}
-.scene .door.l{transform-origin:left center;border-right-width:3px}.scene .door.r{transform-origin:right center;border-left-width:3px}
-.scene.open .door.l{transform:rotateY(-104deg)}.scene.open .door.r{transform:rotateY(104deg)}
-.scene .sign{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:6;background:#e8d4a8;color:#2b1a0e;padding:10px 18px;font-family:"Rye",Georgia,serif;font-size:26px;border:4px solid #2e190b;box-shadow:0 8px 20px rgba(0,0,0,.5);white-space:nowrap;transition:opacity .4s}
-.scene.open .sign{opacity:0}
-.scene .tap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);text-align:center;z-index:6;color:#f2e4cc;font-family:"Special Elite",Georgia,serif;font-size:16px;letter-spacing:.1em;animation:blink 1.6s ease-in-out infinite;text-shadow:0 2px 6px #000}
-.scene.open .tap{display:none}
-@keyframes blink{50%{opacity:.25}}
-.scene .who-big{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);width:250px;margin-left:-125px;transform:translateY(160%);transition:transform 1s cubic-bezier(.2,.8,.2,1) .35s;z-index:3}
-.scene.open .who-big{transform:none}
-.scene .talk{position:relative;z-index:8;margin:0 16px calc(env(safe-area-inset-bottom) + 18px);opacity:0;transition:opacity .4s .9s}
-.scene.open .talk{opacity:1}
-.scene .talk .bubble{font-size:16px;min-height:74px}
-.scene .next{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;background:#2e190b;color:#f2e4cc;font-family:"Rye",Georgia,serif;font-size:18px;border:2px solid #d4a24a}
-.scene .skip{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:9;color:#f2e4cc;font-family:"Special Elite",Georgia,serif;font-size:13px;opacity:.8;padding:6px 10px;background:rgba(0,0,0,.25);border-radius:8px}
-.react{position:fixed;top:0;left:0;right:0;bottom:0;z-index:65;background:rgba(10,6,3,.82);display:flex;flex-direction:column;justify-content:center;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);animation:fadein .25s}
-@keyframes fadein{from{opacity:0}}
-.react .gcardbig{position:relative;margin:0 auto 18px;width:230px;padding:18px;text-align:center;background:#e8d4a8;color:#2b1a0e;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 40px rgba(110,70,25,.45);transform:rotate(1.5deg);animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes drop{from{transform:translateY(-60px) rotate(-8deg);opacity:0}}
-.react .gcardbig .gs{font-family:"Special Elite",Georgia,serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
-.react .gcardbig .gv{font-family:"Rye",Georgia,serif;font-size:60px;line-height:1.1}
-.react .gcardbig .gv small{font-size:22px}
-.react .gcardbig .gt{font-family:"Special Elite",Georgia,serif;font-size:13px;opacity:.75}
-.react .stamp{position:absolute;right:-14px;top:-12px;font-family:"Rye",Georgia,serif;font-size:15px;color:#8b2512;border:3px solid #8b2512;padding:2px 8px;transform:rotate(14deg);background:rgba(232,212,168,.9);animation:stamp .35s .45s both cubic-bezier(.2,1.6,.4,1)}
-@keyframes stamp{from{transform:scale(2.4) rotate(14deg);opacity:0}}
-.react .hole{position:absolute;width:46px;height:46px;left:9%;top:44%;animation:fadein .05s .25s both}
-.react .next{display:block;width:100%;margin-top:12px;padding:13px;border-radius:12px;background:#2e190b;color:#f2e4cc;font-family:"Rye",Georgia,serif;font-size:18px;border:2px solid #d4a24a}
-.flash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;background:#fff7e0;pointer-events:none;animation:flash .35s forwards}
-@keyframes flash{from{opacity:.9}to{opacity:0}}
-.shake{animation:shake .45s}
-@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
-.tumble{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 90px);left:-90px;width:80px;height:80px;z-index:66;animation:roll 3.2s linear forwards;pointer-events:none}
-@keyframes roll{to{left:110%;transform:rotate(900deg)}}
-.starburst{position:absolute;left:-26px;top:-30px;width:68px;height:68px;animation:spinin .7s .3s both cubic-bezier(.2,1.4,.4,1)}
-@keyframes spinin{from{transform:scale(0) rotate(-180deg)}}
-@media (prefers-reduced-motion: reduce){.scene .door,.scene .who-big{transition:none}.tumble,.shake,.react .gcardbig{animation:none}}
 </style>
-<link rel="stylesheet" href="western.css">
-<script src="western.js"></script>
+<link rel="stylesheet" href="galaxy.css">
+<script src="crew.js"></script>
 <script src="chronicles.js"></script>
 <script src="foley.js"></script>
 <link rel="stylesheet" href="chronicles.css">
@@ -336,7 +247,7 @@ body.western #dust{display:block}
 <div id="bgimg"></div>
 <div id="frontier-backdrop" aria-hidden="true"></div>
 <canvas id="dust"></canvas>
-<div class="app">
+<div class="app"><div class="brandline"><span class="brandmark" aria-hidden="true">◇</span><span>HOLOCARNET<small>ARCHIVES DE L’ALLIANCE</small></span><button data-act="install" class="install-link">Installer ↗</button></div>
 
   <section class="view" id="v-accueil">
     <div class="hd">
@@ -346,7 +257,7 @@ body.western #dust{display:block}
         <button class="icbtn" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
     </div>
-    <div id="home-banner"></div>
+    <div id="home-banner"></div><figure class="scene-window"><img src="galaxy/home.webp" alt="Tatooine · Mos Eisley" fetchpriority="high"><figcaption><b>Tatooine · Mos Eisley</b><span>Port d’attache</span></figcaption></figure>
     <div id="home-hero"></div>
     <div id="home-west"></div>
     <div class="sec"><h2>Prochain cours</h2><button data-tab="edt">EDT</button></div>
@@ -358,7 +269,8 @@ body.western #dust{display:block}
   </section>
 
   <section class="view" id="v-notes">
-    <div class="hd"><div><small>Résultats</small><h1>Notes</h1></div></div>
+    <div class="hd"><div><small>Coruscant · Archives Jedi</small><h1>Notes</h1></div></div>
+<figure class="scene-window"><img src="galaxy/notes.webp" alt="Coruscant · Archives Jedi" loading="lazy"><figcaption><b>Coruscant · Archives Jedi</b><span>Savoir & progression</span></figcaption></figure>
     <div class="seg" id="periods"></div>
     <div id="notes-hero"></div>
     <div class="seg" id="sortseg"><button data-sort="matiere">Par matière</button><button data-sort="date">Par date</button></div>
@@ -368,12 +280,14 @@ body.western #dust{display:block}
 
   <section class="view" id="v-edt">
     <div class="hd"><div><small id="edt-month"></small><h1>Emploi du temps</h1></div></div>
+<figure class="scene-window"><img src="galaxy/edt.webp" alt="Yavin IV · Base rebelle" loading="lazy"><figcaption><b>Yavin IV · Base rebelle</b><span>Plan de vol</span></figcaption></figure>
     <div class="week" id="week"></div>
     <div id="edt-list"></div>
   </section>
 
   <section class="view" id="v-devoirs">
-    <div class="hd"><div><small id="hw-count"></small><h1>Devoirs</h1></div></div>
+    <div class="hd"><div><small id="hw-count"></small><h1>Le datapad</h1></div></div>
+<figure class="scene-window"><img src="galaxy/devoirs.webp" alt="À bord du transport" loading="lazy"><figcaption><b>À bord du transport</b><span>Journal des missions</span></figcaption></figure>
     <div class="seg" id="hwseg"><button data-hwf="todo">À faire</button><button data-hwf="all">Tout</button></div>
     <div id="hw-list"></div>
     <button class="fab" data-act="add-hw" id="fab-hw">+ Ajouter un devoir</button>
@@ -381,6 +295,7 @@ body.western #dust{display:block}
 
   <section class="view" id="v-viesco">
     <div class="hd"><div><small id="vs-period"></small><h1 id="vs-title">Vie scolaire</h1></div></div>
+<figure class="scene-window"><img src="galaxy/viesco.webp" alt="Étoile de la Mort" loading="lazy"><figcaption><b>Étoile de la Mort</b><span>Registre impérial</span></figcaption></figure>
     <div id="vs-body"></div>
   </section>
 </div>
@@ -400,7 +315,7 @@ body.western #dust{display:block}
 <script>
 (function(){
 "use strict";
-var KEY="carnet-v2", OLD_KEY="carnet-v1", LOCK="carnet-lock";
+var KEY="holocarnet-v1", OLD_KEY="holocarnet-legacy", LOCK="holocarnet-lock";
 var STALE_MS=10*60*1000;
 var ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 var ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#0b0b12" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -506,12 +421,12 @@ function load(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
-if(!S.theme)S.theme={pack:"western"};
-if(!S.theme.pack)S.theme.pack="western";
+if(!S.theme)S.theme={pack:"galactic"};
+if(!S.theme.pack)S.theme.pack="galactic";
 if(!S.pro.deviceUUID){S.pro.deviceUUID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"carnet-"+uid()+uid()+uid();save()}
 
 /* ================= personnalisation ================= */
-var DEF_ACC="#8b7bff",BG_KEY="carnet-bg",bgCache;
+var DEF_ACC="#8b7bff",BG_KEY="holocarnet-bg",bgCache;
 var ACCENTS=["#8b7bff","#4f8bff","#22c3e6","#2fd28a","#a3e635","#ffc53d","#ff8a3d","#ff4d6d","#ff6fb5","#ffffff"];
 var HEROS=[
   {id:"violet",name:"Violet",bg:"linear-gradient(135deg,#2a1f6b 0%,#4b2a7a 45%,#7a2b62 100%)",glow:"rgba(255,123,196,.45)"},
@@ -531,35 +446,35 @@ function hueShift(h,deg){var c=h2r(h).map(function(v){return v/255}),mx=Math.max
   return r2h([f(0),f(8),f(4)]);}
 function bgGet(){if(bgCache===undefined){try{bgCache=localStorage.getItem(BG_KEY)||null}catch(e){bgCache=null}}return bgCache}
 function applyTheme(){
-  var t=S.theme||{},west=t.pack==="western",mode=west?"dark":(t.mode||"dark"),acc=west?"#d4913f":(t.acc||DEF_ACC),light=mode==="light";
-  document.body.classList.toggle("western",west);if(west)dustStart();else dustStop();
+  var t=S.theme||{},west=t.pack==="galactic",mode=west?"dark":(t.mode||"dark"),acc=west?"#80d7e4":(t.acc||DEF_ACC),light=mode==="light";
+  document.body.classList.toggle("galactic",west);dustStop();
   document.body.classList.toggle("light",light);document.body.classList.toggle("black",mode==="black");
-  var acc2=west?"#a8452a":acc.toLowerCase()===DEF_ACC?"#ff7bc4":acc.toLowerCase()==="#ffffff"?"#c9c9d6":hueShift(acc,35);
+  var acc2=west?"#e5b56d":acc.toLowerCase()===DEF_ACC?"#ff7bc4":acc.toLowerCase()==="#ffffff"?"#c9c9d6":hueShift(acc,35);
   var st=document.documentElement.style;
   st.setProperty("--acc",light&&acc.toLowerCase()==="#ffffff"?"#121218":acc);st.setProperty("--acc2",acc2);
   st.setProperty("--a1",rgba(acc,.07));st.setProperty("--a2",rgba(acc,.16));st.setProperty("--a3",rgba(acc,.3));st.setProperty("--a5",rgba(acc,.5));
   st.setProperty("--b1",rgba(acc2,.1));st.setProperty("--acct",light?mixc(acc,"#000000",.25):mixc(acc,"#ffffff",.4));
-  var h=west?{bg:"linear-gradient(135deg,#3a2213 0%,#5c3218 50%,#8a4a1c 100%)",glow:"rgba(240,170,80,.35)"}:(HEROS.filter(function(x){return x.id===(t.hero||"violet")})[0]||HEROS[0]);
+  var h=west?{bg:"linear-gradient(135deg,#173747,#101f2b 55%,#17303a)",glow:"rgba(95,192,215,.2)"}:(HEROS.filter(function(x){return x.id===(t.hero||"violet")})[0]||HEROS[0]);
   st.setProperty("--hero",h.bg||"linear-gradient(135deg,"+mixc(acc,"#000000",.65)+" 0%,"+mixc(acc,"#000000",.35)+" 55%,"+mixc(acc2,"#000000",.25)+" 100%)");
   st.setProperty("--glow",h.glow||rgba(acc2,.45));
   var img=bgGet(),el=document.getElementById("bgimg");
   if(img){el.style.backgroundImage="url("+img+")";el.style.display="block";el.style.setProperty("--veil",String(t.veil===undefined?.6:t.veil));document.body.classList.add("hasbg")}
   else{el.style.backgroundImage="";el.style.display="none";document.body.classList.remove("hasbg")}
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",west?"#17100a":light?"#f2f2f7":mode==="black"?"#000000":"#0b0b12");
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",west?"#080f17":light?"#f2f2f7":mode==="black"?"#000000":"#0b0b12");
 }
 function setTheme(k,v){if(!S.theme)S.theme={};S.theme[k]=v;save();applyTheme()}
 function openCustomize(){
   var t=S.theme||{},acc=(t.acc||DEF_ACC).toLowerCase(),mode=t.mode||"dark",hero=t.hero||"violet",img=bgGet();
   var keep=sheet.classList.contains("on")&&sheetCtx&&sheetCtx.custom?sheet.scrollTop:0;
-  var west=t.pack==="western",w=W();
+  var west=t.pack==="galactic",w=W();
   function segOpts(attr,cur,opts){return '<div class="seg" style="margin:0">'+opts.map(function(o){return '<button data-'+attr+'="'+o[0]+'" class="'+(cur===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
   openSheet(top("Personnaliser","Les changements s'appliquent tout de suite")+
-    '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"western":"none",[["none","Classique"],["western","Far West"]])+'</div>'+
+    '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"galactic":"none",[["none","Classique"],["galactic","Star Wars"]])+'</div>'+
     (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
-      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Uniquement les pages du carnet : trois froissements de papier de moins d’une seconde. Les onglets et les dialogues restent silencieux. Le volume suit celui de ton appareil.</div></div>'+
+      '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Un froissement discret, facultatif, uniquement pour le datapad. Les changements d’onglet restent silencieux.</div></div>'+
       '<div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-act="west-intro">Revoir l\'intro</button><button class="btn ghost" data-act="west-test">Tester une note</button></div>'+
-      '<div class="note" style="margin:0 4px 14px">Le Far West a ses propres couleurs. Repasse en « Classique » pour choisir thème, accent et carte.</div>':"")+
+      '<div class="note" style="margin:0 4px 14px">Le Star Wars a ses propres couleurs. Repasse en « Classique » pour choisir thème, accent et carte.</div>':"")+
     (west?"":'<div class="field"><label>Thème</label><div class="seg" style="margin:0">'+[["dark","Sombre"],["black","Noir"],["light","Clair"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(mode===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>'+
     '<div class="field"><label>Couleur d\'accent</label><div class="swatches">'+ACCENTS.map(function(c){return '<button class="sw'+(c===acc?" on":"")+'" data-accent="'+c+'" style="background:'+c+'" aria-label="Couleur '+c+'"></button>'}).join("")+
       '<label class="sw custom'+(ACCENTS.indexOf(acc)<0?" on":"")+'" aria-label="Autre couleur"><input type="color" id="acccustom" value="'+acc+'"></label></div><div class="note" style="margin-left:4px">Le dernier rond ouvre le sélecteur pour choisir n\'importe quelle couleur.</div></div>')+
@@ -589,20 +504,20 @@ function openCustomize(){
   });
 }
 
-/* ================= ambiance Far West (personnage original) ================= */
-var WEST_NAMES=["Le Veilleur","Rose","Elias"];
-function W(){if(!S.west)S.west={name:WEST_NAMES[0],intro:"daily",sound:true,seen:null,ach:{},src:null,lastIntro:null};if(WEST_NAMES.indexOf(S.west.name)<0)S.west.name=WEST_NAMES[0];return S.west}
+/* ================= ambiance Star Wars (personnage original) ================= */
+var WEST_NAMES=["R7-K4","Nera Venn","Kael Orin"];
+function W(){if(!S.west)S.west={name:WEST_NAMES[0],intro:"never",sound:false,seen:null,ach:{},src:null,lastIntro:null};if(WEST_NAMES.indexOf(S.west.name)<0)S.west.name=WEST_NAMES[0];return S.west}
 function companion(){return CarnetWest.characters[WEST_NAMES.indexOf(W().name)]}
 function speech(kind){var line=CarnetWest.draw(W(),companion().id,kind);save();return line}
-function crewHtml(){return '<div class="west-crew">'+CarnetWest.characters.map(function(c){return '<button class="west-person" data-companion="'+c.name+'" aria-pressed="'+(c.name===W().name)+'"><img src="western/'+c.image+'" alt="" loading="lazy"><b>'+c.name+'</b><small>'+c.role+'</small></button>'}).join("")+'</div>'}
-function openCrew(){openSheet(top("Les compagnons","Avec qui tu fais le point ?")+crewHtml()+'<p class="west-bio">'+esc(companion().bio)+'</p><button class="btn ghost" data-act="west-intro">Entrer dans le saloon</button>')}
-function coverHtml(){var c=companion();return '<div class="west-cover '+c.id+'"><img src="western/'+c.image+'" alt="Portrait de '+c.name+'" fetchpriority="high"><div class="west-cover-copy"><span class="west-kicker">Carnet · Les dernières lueurs</span><h2>'+c.name+'</h2><p>'+c.role+'</p><button class="west-link" data-act="crew">Rencontrer les compagnons →</button></div></div>'}
+function crewHtml(){return '<div class="west-crew">'+CarnetWest.characters.map(function(c){return '<button class="west-person" data-companion="'+c.name+'" aria-pressed="'+(c.name===W().name)+'"><img src="galaxy/'+c.image+'" alt="" loading="lazy"><b>'+c.name+'</b><small>'+c.role+'</small></button>'}).join("")+'</div>'}
+function openCrew(){openSheet(top("Ton équipage","Avec qui tu fais le point ?")+crewHtml()+'<p class="west-bio">'+esc(companion().bio)+'</p><button class="btn ghost" data-act="west-intro">Ouvrir la transmission</button>')}
+function coverHtml(){var c=companion();return '<div class="west-cover '+c.id+'"><img src="galaxy/'+c.image+'" alt="Portrait de '+c.name+'" fetchpriority="high"><div class="west-cover-copy"><span class="west-kicker">Transmission de l’Alliance</span><h2>'+c.name+'</h2><p>'+c.role+'</p><button class="west-link" data-act="crew">Choisir mon équipage →</button></div></div>'}
 
-function isWest(){return !!(S.theme&&S.theme.pack==="western")}
+function isWest(){return !!(S.theme&&S.theme.pack==="galactic")}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function fillv(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!==undefined?v[k]:m})}
 
-function outlaw(){return '<img class="outlaw-photo" src="western/'+companion().image+'" alt="" decoding="async">'}
+function outlaw(){return '<img class="outlaw-photo" src="galaxy/'+companion().image+'" alt="" decoding="async">'}
 
 var HOLE='<svg class="hole" viewBox="0 0 46 46"><circle cx="23" cy="23" r="10" fill="none" stroke="#3a2414" stroke-width="2"/><circle cx="23" cy="23" r="6.5" fill="#1a0f08"/><path d="M23 12 L21 1 M34 23 L45 21 M23 34 L25 45 M12 23 L1 25 M31 15 L39 7 M15 31 L7 39 M31 31 L37 40" stroke="#3a2414" stroke-width="1.4"/></svg>';
 function starSvg(){var p=[];for(var i=0;i<12;i++){var r=i%2?14:32,a=Math.PI/6*i-Math.PI/2;p.push((34+r*Math.cos(a)).toFixed(1)+","+(34+r*Math.sin(a)).toFixed(1))}
@@ -610,21 +525,21 @@ function starSvg(){var p=[];for(var i=0;i<12;i++){var r=i%2?14:32,a=Math.PI/6*i-
 var TUMBLE='<svg viewBox="0 0 80 80"><g fill="none" stroke="#8a6a3a" stroke-width="2.2" stroke-linecap="round"><circle cx="40" cy="40" r="30"/><path d="M14 30 Q40 10 66 32 M12 46 Q40 70 68 46 M24 16 Q34 44 22 66 M56 14 Q46 40 58 66 M18 40 Q40 24 62 40 Q40 58 18 40"/></g></svg>';
 
 /* --- répliques (originales) --- */
-var AVG_C=[[16,"Eh ben. C’est une sacrée moyenne."],[14,"C’est bien, ça."],[12,"Ça tient."],[10,"C’est un peu juste, hein."],[0,"Bon. On va regarder ce qui coince."]];
+var AVG_C=[[16,"Très beau résultat. Le reste de l’escadrille va en entendre parler."],[14,"C’est bien, ça."],[12,"Les bases sont solides."],[10,"On peut encore consolider ça."],[0,"Bon. On va regarder ce qui coince."]];
 var RECORD=["Tiens, c’est ton meilleur résultat !","T’avais pas encore fait aussi bien !"];
 var ACH_LINES=["Ah, t’as débloqué un truc. Fais voir.","Un de plus. Je te le garde.","Tiens. Celui-là, il est à toi."];
 
 /* --- tableau de chasse --- */
 var ACH=[
-  {id:"first15",i:"⭐",n:"Première étoile",d:"Une note d'au moins 15/20"},
-  {id:"sharp",i:"🎯",n:"Tireur d'élite",d:"Une note d'au moins 18/20"},
+  {id:"first15",i:"⭐",n:"Première mission",d:"Une note d'au moins 15/20"},
+  {id:"sharp",i:"🎯",n:"Pilote d’élite",d:"Une note d'au moins 18/20"},
   {id:"perfect",i:"💯",n:"Sans bavure",d:"Un 20/20"},
   {id:"streak",i:"🔥",n:"En série",d:"3 notes de suite à 14 ou plus"},
-  {id:"above",i:"🏅",n:"Au-dessus de la bande",d:"Au-dessus de la classe dans toutes tes matières"},
-  {id:"legend",i:"🤠",n:"Légende de l'Ouest",d:"Moyenne générale de 16 ou plus"},
+  {id:"above",i:"🏅",n:"En tête de l’escadrille",d:"Au-dessus de la classe dans toutes tes matières"},
+  {id:"legend",i:"✦",n:"As de l’Alliance",d:"Moyenne générale de 16 ou plus"},
   {id:"comeback",i:"📈",n:"Remontée",d:"+0,5 de moyenne générale en 7 jours"},
-  {id:"punctual",i:"🚂",n:"Ponctuel comme un train",d:"Aucun retard sur la période"},
-  {id:"worker",i:"🪓",n:"Travailleur acharné",d:"10 devoirs cochés"}
+  {id:"punctual",i:"◷",n:"À l’heure au hangar",d:"Aucun retard sur la période"},
+  {id:"worker",i:"◈",n:"Mission accomplie",d:"10 devoirs cochés"}
 ];
 function achTest(){
   var p=S.period,r={};
@@ -656,33 +571,28 @@ function dustStart(){
   (function f(){
     if(!document.hidden){x.clearRect(0,0,cv.width,cv.height);
       P.forEach(function(p){p.x+=p.v;p.w+=.012;p.y+=Math.sin(p.w)*.00035;if(p.x>1.05){p.x=-.05;p.y=Math.random()}
-        x.fillStyle="rgba(240,200,140,"+p.a+")";x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r*dpr,0,6.283);x.fill()})}
+        x.fillStyle="rgba(140,210,230,"+p.a+")";x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r*dpr,0,6.283);x.fill()})}
     dustRAF=requestAnimationFrame(f)})();
 }
 function dustStop(){if(dustRAF)cancelAnimationFrame(dustRAF);dustRAF=null;var cv=document.getElementById("dust");if(cv&&cv.getContext)cv.getContext("2d").clearRect(0,0,cv.width,cv.height)}
 
-/* --- accueil Far West --- */
+/* --- accueil Star Wars --- */
 function sayHtml(t){return '<div class="say"><div class="avatar">'+outlaw()+'</div><div class="bubble"><b class="who">'+esc(W().name)+'</b>'+esc(t)+'</div></div>'}
 function westHero(g,weekShift,pname){
-  var name=S.name||(M.user&&M.user.name?M.user.name.split(" ").slice(-1)[0]:"Toi");
-  var prime=g.avg===null?0:Math.round(g.avg*100),d=(g.avg!==null&&weekShift!==null)?g.avg-weekShift:null;
-  return coverHtml()+'<div class="poster" data-tab="notes" role="button" tabindex="0" aria-label="Voir les notes"><div class="pw">WANTED</div><div class="ps">pour excellence scolaire</div><div class="pn">'+esc(name)+'</div>'+
-    '<div class="pl">Moyenne générale · '+esc(pname)+'</div><div class="pavg num">'+fmt(g.avg)+'<small>/20</small></div>'+
-    '<div class="pp">PRIME : '+prime.toLocaleString("fr-FR")+' $</div><div class="prow">'+
-    (d!==null&&Math.abs(d)>=.005?'<span class="pc '+(d>0?"up":"down")+'">'+(d>0?"+":"")+fmt(d)+' en 7 j</span>':"")+(g.cls!==null&&g.cls!==undefined?'<span class="pc">Classe '+fmt(g.cls)+'</span>':"")+'</div>'+
-    '<div class="pf">'+(g.src==="pronote"?"Moyenne donnée par Pronote":"Moyenne recalculée par Carnet")+'</div></div>';
+  var d=(g.avg!==null&&weekShift!==null)?g.avg-weekShift:null;
+  return '<button class="flight-report" data-tab="notes"><span class="west-kicker">Rapport de progression · '+esc(pname)+'</span><span class="report-main"><span><b class="num">'+fmt(g.avg)+'</b><small>/ 20</small></span><span class="report-orbit" aria-hidden="true">◈</span></span><span class="report-foot"><span>Moyenne générale</span>'+(d!==null?'<span>'+(d>0?'+':'')+fmt(d)+' en 7 jours</span>':'<span>Archives scolaires</span>')+'</span></button>'+coverHtml();
 }
 function westExtras(){
   var w=W(),tipKey=iso(today0())+":"+companion().id+":"+CarnetWest.revision;
   if(!w.dailyLine||w.dailyLine.key!==tipKey){w.dailyLine={key:tipKey,text:speech("tip")};save()}
   var tip=w.dailyLine.text;
   var n=ACH.filter(function(a){return w.ach&&w.ach[a.id]}).length;
-  return loreCard()+sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Autre chose ? ↻</button><div class="sec"><h2>Tableau de chasse</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
+  return loreCard()+sayHtml(tip)+'<button class="west-new-line" data-act="west-line">Autre chose ? ↻</button><div class="sec"><h2>Distinctions de l’Alliance</h2><button data-act="trophies">'+n+' / '+ACH.length+'</button></div><div class="trophies">'+
     ACH.map(function(a){var on=w.ach&&w.ach[a.id];return '<button class="troph'+(on?" on":"")+'" data-act="trophies"><i>'+a.i+'</i>'+esc(a.n)+'</button>'}).join("")+'</div>';
 }
 function openTrophies(){
   var w=W();
-  openSheet(top("Tableau de chasse","Les exploits débloqués restent acquis")+'<div class="list">'+ACH.map(function(a){var on=w.ach&&w.ach[a.id];
+  openSheet(top("Distinctions de l’Alliance","Tes distinctions restent dans les archives")+'<div class="list">'+ACH.map(function(a){var on=w.ach&&w.ach[a.id];
     return '<div class="item"><span style="font-size:26px;'+(on?"":"filter:grayscale(1);opacity:.4")+'">'+a.i+'</span><div class="main"><div class="ttl">'+esc(a.n)+'</div><div class="sub">'+esc(a.d)+'</div></div>'+(on?'<span class="tag ok">'+esc(fdate(on))+'</span>':'<span class="tag" style="opacity:.6">À gagner</span>')+'</div>'}).join("")+'</div>');
 }
 
@@ -716,12 +626,12 @@ function showReaction(ev){
     var g=ev.g,v=g.v===null||g.v===undefined?null:g.v/g.out*20,s=pretty(g.subj);
     var kind=v===null?"none":v>=16?"top":v>=14?"good":v>=10?"ok":"low";
     var line=fillv(speech(kind),{n:v===null?"":fnum(g.v)+"/"+fnum(g.out),s:s});if(ev.rec)line=pick(RECORD)+" "+line;
-    var stamp={top:"MORT OU VIF",good:"BEAU TIR",ok:"ÇA PASSE",low:"À REVOIR",none:""}[kind];
+    var stamp={top:"MISSION RÉUSSIE",good:"BIEN JOUÉ",ok:"VALIDÉ",low:"À REVOIR",none:""}[kind];
     html='<div class="gcardbig">'+(ev.rec?starSvg():"")+'<div class="gs">'+esc(s)+'</div><div class="gv num">'+(v===null?esc(g.status||"–"):fnum(g.v)+'<small>/'+fnum(g.out)+'</small>')+'</div><div class="gt">'+esc(g.title)+'</div>'+
       (stamp?'<div class="stamp">'+stamp+'</div>':"")+(kind==="top"?HOLE:"")+'</div>'+sayHtml(line)+'<button class="next">Continuer</button>';
-    fx=function(f){if(kind==="top"){if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){fxFlash();el.classList.add("shake")}}else if(kind==="low"){fxTumble()}};
+    fx=null;
   } else if(ev.type==="ach"){
-    html='<div class="gcardbig"><div class="gs">Tableau de chasse</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
+    html='<div class="gcardbig"><div class="gs">Distinctions de l’Alliance</div><div class="gv" style="font-size:54px">'+ev.a.i+'</div><div style="font-family:Rye,Georgia,serif;font-size:20px">'+esc(ev.a.n)+'</div><div class="gt">'+esc(ev.a.d)+'</div><div class="stamp">DÉBLOQUÉ</div></div>'+sayHtml(pick(ACH_LINES))+'<button class="next">Continuer</button>';
     fx=null;
   } else {
     html=sayHtml("Et "+ev.k+" autre"+(ev.k>1?"s":"")+" note"+(ev.k>1?"s":"")+" sont tombées. Tu les trouveras dans les notes.")+'<button class="next">Voir les notes</button>';goto="notes";
@@ -732,7 +642,7 @@ function showReaction(ev){
   el.querySelector(".next").addEventListener("click",function(){actx();if(el.parentNode)el.parentNode.removeChild(el);rShowing=false;if(goto)show(goto);setTimeout(pump,250)});
 }
 
-/* --- intro : portes du saloon --- */
+/* --- briefing holographique --- */
 function introDue(){var w=W();if(!isWest()||w.intro==="never")return false;if(w.intro==="always")return true;return w.lastIntro!==iso(today0())}
 function introLines(){
   var hr=new Date().getHours(),t=today0(),p=S.period,g=headline(p),out=[];
@@ -759,8 +669,8 @@ function introLines(){
 }
 function showIntro(){
   introOn=true;var w=W();w.lastIntro=iso(today0());save();
-  var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Le saloon");
-  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"><div class="saloon-set"></div></div><div class="sign">CARNET</div><button class="tap">RETROUVER MON COMPAGNON</button>'+
+  var lines=introLines(),el=document.createElement("div");el.className="scene";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Transmission entrante");
+  el.innerHTML='<div class="who-big">'+outlaw()+'</div><div class="doors" aria-hidden="true"><div class="hyperspace-set"></div></div><div class="sign">HOLOCARNET</div><button class="tap">OUVRIR LA TRANSMISSION</button>'+
     '<button class="skip">Passer</button><div class="talk"><div class="bubble"><b class="who">'+esc(w.name)+'</b><span class="tx"></span></div><button class="next">Suite</button></div>';
   document.body.appendChild(el);
   var previousFocus=document.activeElement;el.querySelector(".tap").focus();
@@ -807,11 +717,11 @@ function checkLore(){
 }
 function loreCard(){
   var st=storyState(),n=Object.keys(st.unlocked).length,unseen=Object.keys(st.unlocked).filter(function(k){return !st.seen[k]}).length;
-  return '<button class="lore-card" data-act="stories"><span class="west-kicker">Les histoires de la vallée</span><b>Le journal des compagnons</b><span>'+n+' / 12 épisodes'+(unseen?' · '+unseen+' à découvrir':'')+'</span><i aria-hidden="true">Ouvrir le journal →</i></button>';
+  return '<button class="lore-card" data-act="stories"><span class="west-kicker">Le signal de Jedha</span><b>Les archives de l’équipage</b><span>'+n+' / 12 épisodes'+(unseen?' · '+unseen+' à découvrir':'')+'</span><i aria-hidden="true">Recevoir les transmissions →</i></button>';
 }
 function openStories(){
   var st=storyState();
-  openSheet(top("Les histoires de la vallée","Un nouveau chapitre au fil de l’année. Les scènes restent rejouables.")+
+  openSheet(top("Le signal de Jedha","Un signal oublié, trois témoins. Les chapitres se débloquent au fil de l’année et restent rejouables.")+
     (M.pro?"":'<p class="note">Mode démo : cette progression est séparée de ton compte Pronote.</p>')+
     CarnetWest.characters.map(function(c){return '<h3 class="story-person">'+esc(c.name)+'</h3><div class="list">'+CarnetChronicles.episodes.filter(function(ep){return ep.who===c.id}).map(function(ep){
       var unlocked=!!st.unlocked[ep.id];
@@ -825,10 +735,10 @@ function playStory(id){
   closeSheet();lorePlaying=true;
   var box=document.createElement("section"),step=0;
   box.className="chronicle-scene";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",ep.title);
-  box.innerHTML='<img class="chronicle-portrait" src="western/'+character.image+'" alt=""><div class="cinema-shade"></div><button class="cinema-skip">Passer</button><div class="cinema-copy"><span class="west-kicker">'+esc(character.name)+' · Chapitre '+ep.chapter+'</span><h2>'+esc(ep.title)+'</h2><p class="cinema-line" aria-live="polite"></p><div class="cinema-bottom"><span class="cinema-count"></span><button class="cinema-next">Suite →</button></div></div>';
+  box.innerHTML='<img class="chronicle-portrait" src="galaxy/'+character.image+'" alt=""><div class="cinema-shade"></div><button class="cinema-skip">Passer</button><div class="cinema-copy"><span class="west-kicker">'+esc(character.name)+' · Chapitre '+ep.chapter+'</span><h2>'+esc(ep.title)+'</h2><p class="cinema-line" aria-live="polite"></p><div class="cinema-bottom"><span class="cinema-count"></span><button class="cinema-next">Suite →</button></div></div>';
   document.body.appendChild(box);
   var next=box.querySelector(".cinema-next"),skip=box.querySelector(".cinema-skip");
-  function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au carnet":"Suite →"}
+  function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au datapad":"Suite →"}
   function finish(){foley.stop("story");st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
   next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else paint()});
   skip.addEventListener("click",finish);
@@ -845,9 +755,9 @@ function renderJournal(){
   var box=document.getElementById("hw-list"),pending=Object.keys(S.pro.pending||{}).length;
   var notice=sectionNotice("devoirs","homework");
   var count=M.homework.filter(function(h){return !h.done}).length;
-  document.getElementById("hw-count").textContent=notice?"Chargement incomplet":count?count+" devoir"+(count>1?"s":"")+" à faire":"Ton carnet est à jour";
+  document.getElementById("hw-count").textContent=notice?"Chargement incomplet":count?count+" devoir"+(count>1?"s":"")+" à faire":"Toutes les missions sont terminées";
   if(!journalOpen){
-    box.innerHTML=notice+'<button class="journal-cover" data-act="journal-open"><span class="journal-cover-title">Mon carnet</span><span class="journal-cover-sub">Devoirs & petits travaux</span><span class="journal-open-label">Ouvrir à la date du jour →</span></button>';
+    box.innerHTML=notice+'<button class="journal-cover" data-act="journal-open"><span class="journal-cover-title">Mon datapad</span><span class="journal-cover-sub">MISSIONS · TRAVAUX À TRANSMETTRE</span><span class="journal-open-label">Activer le journal du jour →</span></button>';
     return;
   }
   var items=CarnetChronicles.homeworkForDay(M.homework,journalDay),date=parseISO(journalDay),finished=M.homework.filter(function(h){return h.due===journalDay&&h.done}).length;
@@ -861,7 +771,7 @@ function renderJournal(){
   journalTurn="";
 }
 function moveJournal(n){journalDay=iso(addDays(parseISO(journalDay||iso(today0())),n));journalTurn=n>0?"turn-forward":"turn-back";renderJournal();var b=document.querySelector('[data-journal-step="'+n+'"]');if(b)b.focus()}
-function setScene(tab){document.body.setAttribute("data-scene",tab);var title=document.getElementById("vs-title");if(title)title.textContent=isWest()?"Bureau du shérif":"Vie scolaire"}
+function setScene(tab){document.body.setAttribute("data-scene",tab);var title=document.getElementById("vs-title");if(title)title.textContent="Vie scolaire"}
 
 /* ================= modèle unifié (démo ou Pronote) ================= */
 var M;
@@ -1052,7 +962,7 @@ function renderHome(){
     '<div style="flex:1;min-width:0"><h3>Moyenne générale</h3><div class="big">'+esc(pname)+'</div>'+
     '<div class="meta">'+deltaChip(g.avg,weekShift,"en 7 j")+(g.cls!==null?'<span class="chip">Classe '+fmt(g.cls)+'</span>':"")+'</div></div></div>'+
     (best&&r.length>1?'<div class="stats"><div class="stat"><span>Point fort</span><b>'+esc(pretty(best.sid))+'</b></div><div class="stat"><span>À surveiller</span><b>'+esc(pretty(worst.sid))+'</b></div></div>':"")+
-    '<div class="src">'+(g.src==="pronote"?"Moyenne donnée par Pronote":"Moyenne recalculée par Carnet"+(M.pro?" (Pronote ne la publie pas)":""))+'</div></div>';
+    '<div class="src">'+(g.src==="pronote"?"Moyenne donnée par Pronote":"Moyenne recalculée par Holocarnet"+(M.pro?" (Pronote ne la publie pas)":""))+'</div></div>';
 
   // prochain cours
   var ns=nowStamp(),next=null;
@@ -1143,7 +1053,7 @@ function renderEdt(){
     if(notice){box.innerHTML=notice;return}
     var hol=holidayOn(ds);
     if(hol){box.innerHTML='<div class="card holi"><div style="font-size:34px">🌴</div><b>'+esc(hol)+'</b><span class="muted">Profite bien</span></div>';return}
-    if(M.lessonsRange&&(ds<M.lessonsRange.from||ds>M.lessonsRange.to)){box.innerHTML='<div class="card empty">Cette date n\'est pas encore chargée.<br>Carnet récupère la semaine en cours et les 3 suivantes.</div>';return}
+    if(M.lessonsRange&&(ds<M.lessonsRange.from||ds>M.lessonsRange.to)){box.innerHTML='<div class="card empty">Cette date n\'est pas encore chargée.<br>Holocarnet récupère la semaine en cours et les 3 suivantes.</div>';return}
     box.innerHTML='<div class="card empty">Pas de cours ce jour-là</div>';return;
   }
   var out=notice,prevEnd=null;
@@ -1204,7 +1114,7 @@ function renderVieSco(){
     body+=rows.length?'<div class="list">'+rows.map(function(r){return r.h}).join("")+'</div>':'<div class="card empty">Aucune absence ni retard 👌</div>';
   } else if(!notice)body+='<div class="card empty">Pronote ne donne pas d\'informations de vie scolaire pour ce compte.</div>';
 
-  if(isWest())body='<div class="sheriff-welcome"><span class="sheriff-star" aria-hidden="true">★</span><div><span class="west-kicker">Bureau du shérif</span><p>Le registre de vie scolaire</p></div><span class="sheriff-stamp" aria-hidden="true">DOSSIER</span></div>'+body;
+  if(isWest())body='<div class="sheriff-welcome"><span class="sheriff-star" aria-hidden="true">★</span><div><span class="west-kicker">Étoile de la Mort</span><p>Registre impérial · Vie scolaire</p></div><span class="sheriff-stamp" aria-hidden="true">ARCHIVES</span></div>'+body;
   document.getElementById("vs-body").innerHTML=body;
 }
 
@@ -1363,7 +1273,7 @@ function decodeQR(file){
 }
 function openLogin(){
   if(!SERVER.ok){
-    openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Carnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
+    openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Holocarnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
     return;
   }
   var qr=null;
@@ -1396,6 +1306,26 @@ function openLogin(){
       lerr.textContent=err.code==="code"?"Code d'accès du serveur incorrect.":err.message;
     });
   });
+}
+
+/* Installable PWA: the browser decides whether an install prompt is available. */
+var installPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installPrompt=e});
+window.addEventListener("appinstalled",function(){installPrompt=null;toast("Holocarnet est installé ✓")});
+function openInstall(){
+  var installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  openSheet(top("Embarquer Holocarnet","Un lien, ton téléphone, ton propre compte Pronote.")+
+    '<div class="card"><b>'+(installed?'Déjà installé sur cet appareil':'Sur Android')+'</b><p class="note">Dans Chrome : menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil. Sur Samsung Internet : menu ☰ → Ajouter la page à → Écran d’accueil.</p>'+
+    (installPrompt&&!installed?'<button class="btn" id="install-native">Installer l’application</button>':'')+'</div>'+
+    '<div class="card"><b>Sur iPhone</b><p class="note">Safari → Partager → Sur l’écran d’accueil.</p></div>'+
+    '<div class="card"><b>Partager avec un ami</b><p class="note">Le lien ouvre une application vierge. Tes notes et ta connexion Pronote ne sont jamais incluses dans le partage.</p><button class="btn ghost" id="share-app">Partager le lien</button><p class="note" id="share-result"></p></div>'+
+    '<p class="note">Après installation, connecte ton propre compte Pronote dans Réglages. Le mode démo contient uniquement des exemples.</p>');
+  var native=document.getElementById("install-native");if(native)native.onclick=function(){var prompt=installPrompt;installPrompt=null;if(prompt)prompt.prompt().catch(function(){toast("Utilise le menu de ton navigateur pour installer")})};
+  document.getElementById("share-app").onclick=function(){var url=location.origin+"/";
+    if(navigator.share){navigator.share({title:"Holocarnet",text:"Ton journal de bord scolaire dans l’univers Star Wars",url:url}).catch(function(){});return}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast("Lien copié")}).catch(function(){document.getElementById("share-result").textContent=url})}
+    else document.getElementById("share-result").textContent=url;
+  };
 }
 
 /* ================= actualisation ================= */
@@ -1441,8 +1371,8 @@ function openSettings(){
   } else conn='<div class="card"><b>Mode démo</b><div class="note" style="margin-top:4px">Les notes affichées sont des exemples que tu peux modifier.</div><button class="btn" data-act="login">Connecter Pronote</button></div>';
   openSheet(top("Réglages")+'<button class="btn" data-act="customize" style="margin:0 0 12px">🎨 Personnaliser couleurs, thème, fond</button>'+conn+
     '<div class="field"><label>Prénom affiché sur l\'accueil (facultatif)</label><input id="nm" value="'+esc(S.name||"")+'" placeholder="Prénom"></div>'+
-    '<div class="card"><b>Installer sur l\'iPhone</b><div class="note" style="margin-top:6px">Dans Safari : bouton Partager (carré avec flèche) → « Sur l\'écran d\'accueil ». Carnet s\'ouvre alors en plein écran et garde tes données plus durablement.</div></div>'+
-    '<div class="card"><b>Comment la moyenne est calculée</b><div class="note" style="margin-top:6px">Quand Pronote donne la moyenne d\'une matière ou la moyenne générale, Carnet affiche la sienne. Sinon, Carnet la recalcule comme Pronote : chaque note pèse son coef (ramenée sur 20 si le prof l\'a choisi), les notes bonus ne comptent que pour les points au-dessus de la moitié, les facultatives seulement si elles te font monter, les absences ne comptent pas. Moyenne générale = moyenne des matières × coef de chaque matière. Le bulletin officiel peut différer de quelques centièmes (arrondis).</div></div>'+
+    '<div class="card"><b>Installer Holocarnet</b><p class="note">Android : ouvre le lien dans Chrome, puis choisis Installer l’application dans le menu ⋮. Sur Samsung Internet : menu ☰, puis Ajouter la page à → Écran d’accueil. Sur iPhone : Safari → Partager → Sur l’écran d’accueil.</p><button class="btn ghost" data-act="install">Installation et partage</button></div>'+
+    '<div class="card"><b>Comment la moyenne est calculée</b><div class="note" style="margin-top:6px">Quand Pronote donne la moyenne d\'une matière ou la moyenne générale, Holocarnet affiche la sienne. Sinon, Holocarnet la recalcule comme Pronote : chaque note pèse son coef (ramenée sur 20 si le prof l\'a choisi), les notes bonus ne comptent que pour les points au-dessus de la moitié, les facultatives seulement si elles te font monter, les absences ne comptent pas. Moyenne générale = moyenne des matières × coef de chaque matière. Le bulletin officiel peut différer de quelques centièmes (arrondis).</div></div>'+
     '<div class="card"><b>Tes données</b><div class="note" style="margin-top:6px">Tout reste sur ce téléphone. Le serveur ne fait que relayer vers Pronote et ne garde rien.</div></div>'+
     (S.mode==="demo"?'<button class="btn ghost" data-act="reset">Remettre les notes d\'exemple</button>':""));
   document.getElementById("nm").addEventListener("input",function(e){S.name=e.target.value.trim().slice(0,20);save();renderHeader()});
@@ -1487,7 +1417,7 @@ document.addEventListener("click",function(e){
   if(cp){W().name=cp.getAttribute("data-companion");save();renderAll();openCrew();return}
   var tl=e.target.closest("[data-th],[data-accent],[data-hero],[data-pack],[data-wname],[data-wintro],[data-wsound]");
   if(tl){var v;
-    if((v=tl.getAttribute("data-pack"))){var ww=W();if(v==="western"&&!isWest())ww.seen=null;setTheme("pack",v);renderAll();openCustomize();return}
+    if((v=tl.getAttribute("data-pack"))){var ww=W();if(v==="galactic"&&!isWest())ww.seen=null;setTheme("pack",v);renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wname"))){W().name=v;save();renderAll();openCustomize();return}
     if((v=tl.getAttribute("data-wintro"))){W().intro=v;save();openCustomize();return}
     if((v=tl.getAttribute("data-wsound"))){W().sound=v==="on";save();if(v==="on"){actx()}else foley.stop();openCustomize();return}
@@ -1540,6 +1470,7 @@ document.addEventListener("click",function(e){
       else{el.setAttribute("data-armed","1");el.textContent="Sûr ? Ça retire aussi l'image de fond"}}
     else if(a==="login")openLogin();
     else if(a==="retry-server"){checkServer().then(openLogin)}
+    else if(a==="install"){openInstall()}
     else if(a==="sync"||a==="sync-now"){if(a==="sync-now")closeSheet();sync(true)}
     else if(a==="add-grade")openGradeForm(null,el.getAttribute("data-s"));
     else if(a==="add-hw")openHwForm(null);

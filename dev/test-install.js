@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const src=html.slice(html.indexOf('var installPrompt=null;'),html.indexOf('/* ================= actualisation'));
+const listeners={},nodes={};let sheet='',prompts=0,shared=null,installed=false;
+const context={window:{addEventListener:(n,f)=>listeners[n]=f,matchMedia:()=>({matches:installed})},navigator:{share:async d=>{shared=d}},location:{origin:'https://example.test',href:'https://example.test/?token=PRIVATE'},document:{getElementById:id=>{if(!sheet.includes('id="'+id+'"'))return null;return nodes[id]||(nodes[id]={textContent:''})}},openSheet:s=>{sheet=s},top:(a,b)=>a+b,toast(){},Promise};
+vm.createContext(context);vm.runInContext(src,context);
+context.openInstall();assert.match(sheet,/Sur Android/);assert.match(sheet,/Chrome/);assert.match(sheet,/Samsung/);assert.ok(!sheet.includes('id="install-native"'));
+let prevented=false;listeners.beforeinstallprompt({preventDefault(){prevented=true},prompt(){prompts++;return Promise.resolve()}});
+assert.ok(prevented);assert.equal(prompts,0,'never install without a tap');context.openInstall();assert.ok(sheet.includes('id="install-native"'));nodes['install-native'].onclick();assert.equal(prompts,1);nodes['install-native'].onclick();assert.equal(prompts,1,'consume the native prompt only once');
+await nodes['share-app'].onclick();assert.equal(shared.url,'https://example.test/');assert.ok(!JSON.stringify(shared).includes('PRIVATE'),'no token or account data in shared link');
+installed=true;context.openInstall();assert.match(sheet,/Déjà installé/);assert.ok(!sheet.includes('id="install-native"'));
+const manifest=JSON.parse(fs.readFileSync(new URL('../public/manifest.webmanifest',import.meta.url),'utf8'));
+assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.id,'/holocarnet');assert.ok(manifest.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'));
+assert.match(html,/KEY="holocarnet-v1"/);assert.ok(!html.includes('KEY="carnet-v2"'));
+for(const key of ['home','notes','edt','devoirs','viesco'])assert.ok(html.includes('src="galaxy/'+key+'.webp"'));
+console.log('✓ install fallback, Android prompt after gesture, standalone state, share without personal data, separate storage and five scenes');

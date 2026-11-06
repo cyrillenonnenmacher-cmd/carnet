@@ -1,15 +1,12 @@
 // Garde l'appli disponible hors ligne. Réseau d'abord, cache en secours.
 // Les appels /api ne passent jamais par le cache.
-const C = "carnet-shell-v9-paper-pronote";
-const SHELL = ["/", "/index.html", "/jsQR.js", "/icon-180.png", "/manifest.webmanifest", "/fonts/rye.woff2", "/fonts/special-elite.woff2"];
-SHELL.push("/foley.js");
-SHELL.push("/audio/page-1.mp3", "/audio/page-2.mp3", "/audio/page-3.mp3");
-SHELL.push("/western.css", "/western.js", "/chronicles.js", "/chronicles.css", "/western/veilleur-v3.webp", "/western/rose-v3.webp", "/western/elias-v3.webp", "/western/saloon-v2.webp", "/western/village.webp", "/western/notes.webp", "/western/edt.webp", "/western/devoirs.webp", "/western/sheriff.webp", "/western/paper.webp", "/icon-192.png", "/icon-512.png");
+const C = "holocarnet-shell-v1";
+const SHELL = ["/", "/index.html", "/jsQR.js", "/manifest.webmanifest", "/icon-180.png", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/galaxy.css", "/crew.js", "/chronicles.js", "/chronicles.css", "/foley.js", "/audio/page-1.mp3", "/audio/page-2.mp3", "/audio/page-3.mp3", "/galaxy/home.webp", "/galaxy/notes.webp", "/galaxy/edt.webp", "/galaxy/devoirs.webp", "/galaxy/viesco.webp", "/galaxy/droid.webp", "/galaxy/alien.webp", "/galaxy/pilot.webp"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("holocarnet-") && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);

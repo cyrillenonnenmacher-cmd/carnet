@@ -13,7 +13,7 @@ const context={console,Date,Math,URL,Promise,
   location:{hash:"",protocol:"http:"},history:{replaceState(){}},navigator:{},addEventListener(){},scrollTo(){},matchMedia:()=>({matches:true})
 };
 context.window=context;vm.createContext(context);
-for(const file of ["western.js","chronicles.js","foley.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
+for(const file of ["crew.js","chronicles.js","foley.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
 const C=context.CarnetChronicles;
 assert.equal(C.schoolYear("2027-08-31"),2026);
 assert.equal(C.schoolYear("2027-09-01"),2027);
@@ -47,7 +47,7 @@ day:function(){return journalDay},model:function(){return M}};
 })();`;
 vm.runInContext(script,context);
 const app=context.TestApp,S=app.state,today=app.today(),tomorrow=app.tomorrow();
-S.theme={pack:"western"};
+S.theme={pack:"galactic"};
 S.demo.homework=[
  {id:"a",subj:"Mathématiques",due:today,text:"Exercice à terminer",done:false},
  {id:"b",subj:"Français",due:tomorrow,text:"Lire pour demain",done:false},
@@ -78,7 +78,7 @@ app.toggleHw("remote");app.buildModel();
 assert.equal(S.pro.pending.remote,undefined,"undo before sync coalesces the action");
 const real=app.storyState();S.pro.auth=null;app.buildModel();
 assert.equal(app.storyState(),real,"expired token does not reset lore");
-for(const who of context.CarnetWest.characters)assert.ok(fs.existsSync(new URL("../public/western/"+who.image,import.meta.url)));
+for(const who of context.CarnetWest.characters)assert.ok(fs.existsSync(new URL("../public/galaxy/"+who.image,import.meta.url)));
 const sw=fs.readFileSync(new URL("../public/sw.js",import.meta.url),"utf8");
 for(const match of sw.matchAll(/"(\/[^"]*)"/g)){if(match[1]!=="/"&&!match[1].startsWith("/api/"))assert.ok(fs.existsSync(new URL("../public"+match[1],import.meta.url)),"cache asset exists: "+match[1])}
 console.log("✓ 12 chapters, seasonal/result unlocks, replay state, account separation, daily pages, completion/undo and pending Pronote actions");

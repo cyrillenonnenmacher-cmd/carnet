@@ -1,53 +1,27 @@
-# Carnet
+# Holocarnet — Journal de bord
 
-Web-app pour iPhone (iOS 16+, donc iPhone 8 compris) qui affiche tes **notes Pronote**, ta **moyenne générale**, un **simulateur de notes**, l'**emploi du temps** (vacances et cours annulés compris), les **devoirs** (cochés jusque dans Pronote), les **absences et retards** et le **menu de la cantine**.
+Application scolaire installable sur téléphone, dérivée de Carnet. Univers Star Wars avec cinq décors photographiques, trois personnages originaux, 135 répliques et douze chapitres du « Signal de Jedha ».
 
-La connexion passe par le **QR code de l'appli Pronote** : ça marche avec un ENT / EduConnect, et ton mot de passe n'est jamais demandé.
+## Utilisation
 
-## Comment ça marche
+- Ouvrir le lien de l’application dans Chrome sur Android, puis utiliser **Installer** ou le menu du navigateur → **Installer l’application / Ajouter à l’écran d’accueil**. Samsung Internet et Safari disposent d’instructions dans l’application.
+- Connecter son propre compte Pronote depuis Réglages, avec un nouveau QR code et son code à quatre chiffres. Les données d’exemple sont clairement marquées en mode démo.
+- Le datapad s’ouvre sur la date du jour. Changer de jour déclenche une dissolution holographique de 440 ms ; l’option système de réduction des animations est respectée. Les devoirs terminés disparaissent de la page et restent synchronisés avec Pronote.
+- Les chapitres sont accessibles manuellement dans les archives de l’équipage. Les résultats peuvent avancer le déblocage ; chaque chapitre reste accessible plus tard sans condition de note.
+- Le bouton de partage ne transmet que l’URL racine, sans données ni jeton Pronote. Le stockage local et le cache ont leur propre identité Holocarnet. Aucun compte de l’application western n’est copié.
 
-```
-iPhone (Carnet)  ──jeton──▶  ton serveur Vercel (Paris)  ──▶  Pronote
-                 ◀─données + nouveau jeton──
-```
+## Développement et déploiement
 
-- Le **jeton** remplace ton mot de passe. Il est gardé **uniquement sur ton téléphone**.
-- Le serveur ne stocke rien : à chaque actualisation il se connecte, récupère les données et renvoie un **nouveau jeton** (Pronote invalide l'ancien).
-- Le code de connexion à Pronote vient de [Pawnote] 1.6.2, avec 4 corrections pour Pronote 2026 recopiées de Pawnote-LTS (voir `dev/patch-pawnote.mjs`, qui régénère `lib/pawnote-2026.mjs`). Pawnote(https://github.com/LiterateInk/Pawnote.js) (GPL-3.0), la bibliothèque qu'utilise aussi Papillon.
+Branche dédiée : `feat/holocarnet-star-wars`. Projet Vercel distinct : `holocarnet-alliance`. Ne pas déployer cette branche dans le projet western.
 
-## Mise en ligne (gratuite, faisable sur iPhone)
+Le backend existant utilise Pawnote 1.6.2 avec les corrections Pronote 2026 de `dev/patch-pawnote.mjs`. `lib/pawnote-2026.mjs` est conservé depuis la base validée. Les fonctions `/api/login` et `/api/sync` ne mettent pas les réponses en cache.
 
-1. Va sur **vercel.com** → *Sign Up* → offre **Hobby** → *Continue with GitHub*. (Vercel exige d'avoir au moins 16 ans.)
-2. **Add New… → Project** → importe le dépôt `carnet`.
-3. Avant *Deploy*, ouvre **Environment Variables** et ajoute :
-   - Nom : `CARNET_CODE`
-   - Valeur : une phrase secrète de ton choix (ex. `pizza-licorne-42`). Sans elle, n'importe qui connaissant l'adresse pourrait utiliser ton serveur.
-4. **Deploy**. Au bout d'une minute, tu as une adresse du type `https://carnet-xxxx.vercel.app`.
-5. Ouvre cette adresse dans **Safari** → bouton Partager → **Sur l'écran d'accueil**.
-6. Dans Carnet : **Connecter Pronote** et suis les étapes (capture du QR + code à 4 chiffres + ta phrase secrète).
+`npm run dev` démarre le faux Pronote local. `npm test` vérifie collecte, dialogues, lore, datapad, audio, intro et installation. Dans un environnement sans `/tmp`, exécuter `dev/test.js` avec `CARNET_MOCK_FILE` défini sur un fichier temporaire accessible, puis les autres suites Node.
 
-Le serveur tourne à Paris (`cdg1`, réglé dans `vercel.json`).
+## Vérification
 
-**Coût : 0 €.** L'offre Hobby est gratuite et sans carte bancaire. Si un jour les limites gratuites sont dépassées, Vercel met le projet en pause, il ne facture rien.
+Les tests ne remplacent pas une connexion au compte Pronote du destinataire ni une installation réelle sur son modèle de téléphone. La disponibilité du bouton d’installation dépend du navigateur ; les instructions manuelles restent accessibles.
 
-## Limites connues
+L’accès sans compte Vercel nécessite de lever la protection du seul nouveau projet. Aucune modification de la protection du Carnet western n’est prévue.
 
-- **Reconnexion de temps en temps.** Pronote change le jeton à chaque connexion. Si une actualisation est coupée au mauvais moment (réseau qui saute), l'ancien jeton ne marche plus : Carnet affiche « Connexion expirée » et il faut refaire le QR. Tes données restent affichées en attendant.
-- **Double authentification.** Si ton lycée impose un code PIN de connexion en plus, ce n'est pas encore géré.
-- **Coefficients des matières.** Pronote ne les transmet pas. Règle-les dans la fiche de chaque matière si ton bulletin en utilise.
-- **Moyenne générale.** Si Pronote la publie, Carnet affiche celle de Pronote. Sinon, il la recalcule avec les mêmes règles (bonus, facultatives, « ramener sur 20 »). Le bulletin peut différer de quelques centièmes à cause des arrondis.
-
-## Pour développer
-
-```bash
-npm install
-npm run dev      # http://localhost:3000 avec un faux Pronote (QR de test : voir dev/mock-pawnote.js, code 1234)
-npm test         # vérifie la collecte des données sur le faux Pronote
-```
-
-- `public/` : l'appli (un seul `index.html`, plus l'icône, le manifeste et le mode hors ligne)
-- `api/login.js` : connexion par QR code
-- `api/sync.js` : actualisation avec le jeton
-- `lib/collect.js` : récupère notes, emploi du temps, devoirs, vie scolaire et cantine
-
-Licence : GPL-3.0-or-later (comme Pawnote).
+Documentation : https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt et https://support.google.com/chrome/answer/9658361
