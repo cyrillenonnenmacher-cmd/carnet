@@ -110,7 +110,7 @@ console.log("✓ section errors, unavailable sections and preservation of previo
 S.mode="demo";S.theme={pack:"galactic"};app.buildModel();app.renderHome();
 assert.match(element("home-brief").innerHTML,/Prochain cours|Cours en cours/);
 assert.match(element("home-brief").innerHTML,/Devoirs prioritaires/);
-assert.ok(html.indexOf('id="home-brief"')<html.indexOf('<figure class="scene-window">'));
+assert.ok(html.indexOf('id="home-brief"')<html.indexOf('id="crew-lounge"'));
 assert.match(element("sync-status").innerHTML,/Mode démo/);
 app.renderCrewLounge(false);const first=app.exchangeState().current;
 app.renderCrewLounge(false);assert.equal(app.exchangeState().current,first,"refresh preserves the conversation");

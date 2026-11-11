@@ -10,6 +10,10 @@ Application scolaire installable sur téléphone, dérivée de Carnet. Univers S
 - Les chapitres sont accessibles manuellement dans les archives de l’équipage. Les résultats peuvent avancer le déblocage ; chaque chapitre reste accessible plus tard sans condition de note.
 - Le bouton de partage ne transmet que l’URL racine, sans données ni jeton Pronote. Le stockage local et le cache ont leur propre identité Holocarnet. Aucun compte de l’application western n’est copié.
 
+## Décors
+
+Un seul fond par onglet : portrait centré, proportions conservées, sans agrandissement pour remplir l’écran. Un dégradé sombre protège la lecture et raccorde le décor au fond de page. Les grandes images répétées entre le titre et les données ont été retirées ; les notes, cours et devoirs arrivent directement sous leur en-tête.
+
 ## Vie à bord et accueil
 
 - L’essentiel apparaît avant les décors : prochain cours, devoirs prioritaires (retards compris), notes non encore consultées.

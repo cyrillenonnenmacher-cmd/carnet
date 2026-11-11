@@ -245,9 +245,15 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 <script src="foley.js"></script>
 <link rel="stylesheet" href="chronicles.css">
 </head>
-<body>
+<body data-scene="accueil">
 <div id="bgimg"></div>
-<div id="frontier-backdrop" aria-hidden="true"></div>
+<div id="frontier-backdrop" aria-hidden="true">
+  <img class="scene-wallpaper" data-backdrop="accueil" src="galaxy/home.webp" alt="" width="768" height="1152" fetchpriority="high" decoding="async">
+  <img class="scene-wallpaper" data-backdrop="notes" src="galaxy/notes.webp" alt="" width="768" height="1152" loading="lazy" decoding="async">
+  <img class="scene-wallpaper" data-backdrop="edt" src="galaxy/edt.webp" alt="" width="768" height="1152" loading="lazy" decoding="async">
+  <img class="scene-wallpaper" data-backdrop="devoirs" src="galaxy/devoirs.webp" alt="" width="768" height="1152" loading="lazy" decoding="async">
+  <img class="scene-wallpaper" data-backdrop="viesco" src="galaxy/viesco.webp" alt="" width="768" height="1152" loading="lazy" decoding="async">
+</div>
 <canvas id="dust"></canvas>
 <div class="app"><div class="brandline"><span class="brandmark" aria-hidden="true">◇</span><span>HOLOCARNET<small>ARCHIVES DE L’ALLIANCE</small></span><button data-act="install" class="install-link">Installer ↗</button></div>
 <div id="sync-status" class="sync-status" role="status" aria-live="polite"></div>
@@ -268,13 +274,11 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
     <div class="sec"><h2>Devoirs prioritaires</h2><button data-tab="devoirs">Tout voir</button></div><div id="home-hw"></div>
     <div class="sec"><h2>Dernières notes</h2><button data-tab="notes">Tout voir</button></div><div class="hscroll" id="home-grades"></div>
     </details>
-    <figure class="scene-window"><img src="galaxy/home.webp" alt="Tatooine · Mos Eisley" fetchpriority="high"><figcaption><b>Tatooine · Mos Eisley</b><span>Port d’attache</span></figcaption></figure>
     <div id="home-hero"></div><div id="home-west"></div>
   </section>
 
   <section class="view" id="v-notes">
     <div class="hd"><div><small>Coruscant · Archives Jedi</small><h1>Notes</h1></div></div>
-<figure class="scene-window"><img src="galaxy/notes.webp" alt="Coruscant · Archives Jedi" loading="lazy"><figcaption><b>Coruscant · Archives Jedi</b><span>Savoir & progression</span></figcaption></figure>
     <div class="seg" id="periods"></div>
     <div id="notes-hero"></div>
     <div class="seg" id="sortseg"><button data-sort="matiere">Par matière</button><button data-sort="date">Par date</button></div>
@@ -284,14 +288,12 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 
   <section class="view" id="v-edt">
     <div class="hd"><div><small id="edt-month"></small><h1>Emploi du temps</h1></div></div>
-<figure class="scene-window"><img src="galaxy/edt.webp" alt="Yavin IV · Base rebelle" loading="lazy"><figcaption><b>Yavin IV · Base rebelle</b><span>Plan de vol</span></figcaption></figure>
     <div class="week" id="week"></div>
     <div id="edt-list"></div>
   </section>
 
   <section class="view" id="v-devoirs">
     <div class="hd"><div><small id="hw-count"></small><h1>Le datapad</h1></div></div>
-<figure class="scene-window"><img src="galaxy/devoirs.webp" alt="À bord du transport" loading="lazy"><figcaption><b>À bord du transport</b><span>Journal des missions</span></figcaption></figure>
     <div class="seg" id="hwseg"><button data-hwf="todo">À faire</button><button data-hwf="all">Tout</button></div>
     <div id="hw-list"></div>
     <button class="fab" data-act="add-hw" id="fab-hw">+ Ajouter un devoir</button>
@@ -299,7 +301,6 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 
   <section class="view" id="v-viesco">
     <div class="hd"><div><small id="vs-period"></small><h1 id="vs-title">Vie scolaire</h1></div></div>
-<figure class="scene-window"><img src="galaxy/viesco.webp" alt="Étoile de la Mort" loading="lazy"><figcaption><b>Étoile de la Mort</b><span>Registre impérial</span></figcaption></figure>
     <div id="vs-body"></div>
   </section>
 </div>
