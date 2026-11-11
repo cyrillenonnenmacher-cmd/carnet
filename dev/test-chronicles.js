@@ -3,7 +3,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 const elements=new Map(),storage=new Map();
 function element(id){
-  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",className:"",style:{},scrollTop:0,addEventListener(){},setAttribute(){},focus(){},classList:{contains(){return false}}});
+  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",className:"",style:{},scrollTop:0,listeners:{},addEventListener(type,fn){this.listeners[type]=fn},setAttribute(){},focus(){},classList:{contains(){return false}}});
   return elements.get(id);
 }
 const context={console,Date,Math,URL,Promise,
@@ -12,8 +12,8 @@ const context={console,Date,Math,URL,Promise,
   setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},
   location:{hash:"",protocol:"http:"},history:{replaceState(){}},navigator:{},addEventListener(){},scrollTo(){},matchMedia:()=>({matches:true})
 };
-context.window=context;vm.createContext(context);
-for(const file of ["crew.js","chronicles.js","foley.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
+context.innerWidth=390;context.window=context;vm.createContext(context);
+for(const file of ["crew.js","chronicles.js","foley.js","flightdeck.js","exchanges.js"])vm.runInContext(fs.readFileSync(new URL("../public/"+file,import.meta.url),"utf8"),context);
 const C=context.CarnetChronicles;
 assert.equal(C.schoolYear("2027-08-31"),2026);
 assert.equal(C.schoolYear("2027-09-01"),2027);
@@ -40,7 +40,7 @@ let script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const boot=script.lastIndexOf("\napplyTheme();\n");
 assert.ok(boot>0);
 script=script.slice(0,boot)+`
-window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderEdt:renderEdt,mergePronoteData:mergePronoteData,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,
+window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderEdt:renderEdt,mergePronoteData:mergePronoteData,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,renderHome:renderHome,renderCrewLounge:renderCrewLounge,exchangeState:exchangeState,nextJournalTask:nextJournalTask,rememberNewGrades:rememberNewGrades,maybeStory:maybeStory,expandCrew:function(){crewExpanded=true},playStory:playStory,
 today:function(){return iso(today0())},tomorrow:function(){return iso(addDays(today0(),1))},
 openJournal:function(day){journalOpen=true;journalDay=day;renderHw()},
 day:function(){return journalDay},model:function(){return M}};
@@ -105,3 +105,42 @@ S.pro.data={...failed,errors:[],availability:{lessons:false,homework:false,noteb
 app.buildModel();app.renderEdt();app.openJournal(today);app.renderVieSco();
 for(const id of ["edt-list","hw-list","vs-body"])assert.match(element(id).innerHTML,/ne rend pas cette rubrique accessible/);
 console.log("✓ section errors, unavailable sections and preservation of previously loaded data");
+
+// Dashboard, stable crew exchanges and the actual delegated touch handlers.
+S.mode="demo";S.theme={pack:"galactic"};app.buildModel();app.renderHome();
+assert.match(element("home-brief").innerHTML,/Prochain cours|Cours en cours/);
+assert.match(element("home-brief").innerHTML,/Devoirs prioritaires/);
+assert.ok(html.indexOf('id="home-brief"')<html.indexOf('<figure class="scene-window">'));
+assert.match(element("sync-status").innerHTML,/Mode démo/);
+app.renderCrewLounge(false);const first=app.exchangeState().current;
+app.renderCrewLounge(false);assert.equal(app.exchangeState().current,first,"refresh preserves the conversation");
+app.renderCrewLounge(true);assert.notEqual(app.exchangeState().current,first);
+app.expandCrew();const reading=app.exchangeState().current;
+app.storyState().seen.v1=true;app.renderCrewLounge(false);
+assert.equal(app.exchangeState().current,reading,"unlock does not replace a conversation being read");
+app.maybeStory();assert.equal(app.exchangeState().current,reading);
+app.openJournal(today);app.nextJournalTask();assert.equal(app.day(),tomorrow);
+app.nextJournalTask();assert.equal(app.day(),tomorrow,"no future homework does not wrap back");
+const events=element("hw-list").listeners,page={isConnected:true};
+const target={closest:s=>s===".journal-page"?page:null};
+function touch(x,y,customTarget=target){return {target:customTarget,touches:[{clientX:x,clientY:y}],changedTouches:[{clientX:x,clientY:y}],cancelable:true,preventDefault(){this.prevented=true}}}
+app.openJournal(today);events.touchstart(touch(240,100));events.touchend(touch(120,110));assert.equal(app.day(),tomorrow);
+let click={preventDefault(){this.prevented=true},stopPropagation(){this.stopped=true}};events.click(click);assert.ok(click.prevented&&click.stopped,"swiping text cannot also open or check homework");
+events.touchstart(touch(120,100));events.touchend(touch(240,110));assert.equal(app.day(),today);
+events.touchstart(touch(120,100));events.touchmove(touch(130,180));events.touchend(touch(240,180));assert.equal(app.day(),today,"vertical scrolling never turns a page");
+events.touchstart(touch(5,100));events.touchend(touch(120,100));assert.equal(app.day(),today,"native edge navigation is untouched");
+events.touchstart(touch(240,100,{closest:s=>s===".journal-page"?page:{}}));events.touchend(touch(120,100));assert.equal(app.day(),today,"buttons remain clickable");
+events.touchstart(touch(240,100));events.touchcancel();events.touchend(touch(120,100));assert.equal(app.day(),today);
+const oldGrade={subj:"Maths",date:today,title:"Premier",v:12,out:20};
+const newGrade={...oldGrade,title:"Nouveau",v:16};
+S.pro.knownGradeKeys=undefined;S.pro.unreadGrades=[];
+app.rememberNewGrades({grades:[oldGrade]},{grades:[oldGrade,newGrade]});assert.equal(S.pro.unreadGrades.length,1);
+app.rememberNewGrades({grades:[]},{grades:[oldGrade,newGrade]});assert.equal(S.pro.unreadGrades.length,1,"repeated sync doesn't duplicate new grades");
+// Skipping a scene must not mark its content read or unlock its reactions.
+let cinema;context.document.createElement=()=>{const children=new Map();cinema={setAttribute(){},remove(){},addEventListener(){},querySelector(sel){if(!children.has(sel))children.set(sel,{listeners:{},addEventListener(t,f){this.listeners[t]=f},focus(){}});return children.get(sel)}};return cinema};
+context.document.body.appendChild=()=>{};
+app.checkLore();const lore=app.storyState();delete lore.seen.v1;
+app.playStory("v1");cinema.querySelector(".cinema-skip").listeners.click();assert.equal(lore.seen.v1,undefined);
+app.playStory("v1");const length=C.episodes.find(e=>e.id==="v1").lines.length;
+for(let i=0;i<length;i++)cinema.querySelector(".cinema-next").listeners.click();assert.equal(lore.seen.v1,true);
+console.log("✓ compact dashboard, stable crew, swipe/scroll/edge controls, next homework day, unread grades and spoiler-safe cinematic completion");

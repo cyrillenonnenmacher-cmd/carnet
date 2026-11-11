@@ -240,6 +240,8 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 <link rel="stylesheet" href="galaxy.css">
 <script src="crew.js"></script>
 <script src="chronicles.js"></script>
+<script src="flightdeck.js"></script>
+<script src="exchanges.js"></script>
 <script src="foley.js"></script>
 <link rel="stylesheet" href="chronicles.css">
 </head>
@@ -248,6 +250,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 <div id="frontier-backdrop" aria-hidden="true"></div>
 <canvas id="dust"></canvas>
 <div class="app"><div class="brandline"><span class="brandmark" aria-hidden="true">◇</span><span>HOLOCARNET<small>ARCHIVES DE L’ALLIANCE</small></span><button data-act="install" class="install-link">Installer ↗</button></div>
+<div id="sync-status" class="sync-status" role="status" aria-live="polite"></div>
 
   <section class="view" id="v-accueil">
     <div class="hd">
@@ -257,15 +260,16 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
         <button class="icbtn" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
     </div>
-    <div id="home-banner"></div><figure class="scene-window"><img src="galaxy/home.webp" alt="Tatooine · Mos Eisley" fetchpriority="high"><figcaption><b>Tatooine · Mos Eisley</b><span>Port d’attache</span></figcaption></figure>
-    <div id="home-hero"></div>
-    <div id="home-west"></div>
-    <div class="sec"><h2>Prochain cours</h2><button data-tab="edt">EDT</button></div>
-    <div id="home-next"></div>
-    <div class="sec"><h2>Dernières notes</h2><button data-tab="notes">Tout voir</button></div>
-    <div class="hscroll" id="home-grades"></div>
-    <div class="sec"><h2>À faire</h2><button data-tab="devoirs">Tout voir</button></div>
-    <div id="home-hw"></div>
+    <div id="home-banner"></div>
+    <div id="home-brief" class="home-brief" aria-label="L’essentiel de ta journée"></div>
+    <div id="crew-lounge"></div>
+    <details class="home-details"><summary>Voir le détail de ma journée</summary>
+    <div class="sec"><h2>Prochain cours</h2><button data-tab="edt">EDT</button></div><div id="home-next"></div>
+    <div class="sec"><h2>Devoirs prioritaires</h2><button data-tab="devoirs">Tout voir</button></div><div id="home-hw"></div>
+    <div class="sec"><h2>Dernières notes</h2><button data-tab="notes">Tout voir</button></div><div class="hscroll" id="home-grades"></div>
+    </details>
+    <figure class="scene-window"><img src="galaxy/home.webp" alt="Tatooine · Mos Eisley" fetchpriority="high"><figcaption><b>Tatooine · Mos Eisley</b><span>Port d’attache</span></figcaption></figure>
+    <div id="home-hero"></div><div id="home-west"></div>
   </section>
 
   <section class="view" id="v-notes">
@@ -610,11 +614,9 @@ function checkEvents(){
   if(fresh.length){
     var freshK=fresh.map(gkey),best=-1;
     M.grades.forEach(function(g){if(freshK.indexOf(gkey(g))<0&&g.v!==null&&g.v!==undefined&&g.out>0)best=Math.max(best,g.v/g.out*20)});
-    fresh.slice(0,3).forEach(function(g){var v=g.v===null||g.v===undefined?null:g.v/g.out*20,rec=v!==null&&best>=0&&v>best;if(v!==null&&v>best)best=v;RQ.push({type:"grade",g:g,rec:rec})});
-    if(fresh.length>3)RQ.push({type:"more",k:fresh.length-3});
     w.seen=keys;
   }
-  var got=false;ACH.forEach(function(a){if(r[a.id]&&!w.ach[a.id]){w.ach[a.id]=iso(today0());RQ.push({type:"ach",a:a});got=true}});
+  var got=false;ACH.forEach(function(a){if(r[a.id]&&!w.ach[a.id]){w.ach[a.id]=iso(today0());got=true}});
   save();if(got)renderHome();pump();
 }
 function pump(){if(rShowing||introOn||lorePlaying)return;if(RQ.length)showReaction(RQ.shift());else maybeStory()}
@@ -739,17 +741,38 @@ function playStory(id){
   document.body.appendChild(box);
   var next=box.querySelector(".cinema-next"),skip=box.querySelector(".cinema-skip");
   function paint(){box.querySelector(".cinema-line").textContent=ep.lines[step];box.querySelector(".cinema-count").textContent=(step+1)+" / "+ep.lines.length;next.textContent=step===ep.lines.length-1?"Revenir au datapad":"Suite →"}
-  function finish(){foley.stop("story");st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id});save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
-  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish();else paint()});
-  skip.addEventListener("click",finish);
-  box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();finish()}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===next?skip:next).focus()}});
+  function finish(completed){foley.stop("story");if(completed){st.seen[id]=true;st.pending=st.pending.filter(function(x){return x!==id})}crewExpanded=false;save();box.remove();lorePlaying=false;renderHome();if(previous&&previous.isConnected)previous.focus();else document.querySelector('.tabs button.on').focus()}
+  next.addEventListener("click",function(){step++;if(step>=ep.lines.length)finish(true);else paint()});
+  skip.addEventListener("click",function(){finish(false)});
+  box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();finish(false)}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===next?skip:next).focus()}});
   paint();next.focus();
 }
-function maybeStory(){
-  if(!isWest()||loreAutoPlayed||lorePlaying||introOn||rShowing||sheet.classList.contains("on")||document.visibilityState==="hidden")return;
-  var st=storyState(),next=st.pending.find(function(id){return !st.seen[id]});
-  if(next){loreAutoPlayed=true;playStory(next)}
+function maybeStory(){ /* New chapters stay in the archive card until opened. */ }
+var crewExpanded=false;
+function exchangeState(){var st=storyState();return st.exchanges||(st.exchanges={})}
+function exchangeFacts(){
+  var latest=M.grades.filter(function(g){return g.date&&g.v!==null&&g.out>0}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0})[0];
+  var recent=latest&&latest.date>=iso(addDays(today0(),-7))&&latest.date<=iso(today0());
+  var due=M.homework.filter(function(h){return !h.done&&h.due<=iso(addDays(today0(),1))});
+  return {day:iso(today0()),seen:storyState().seen,good:!!(recent&&v20(latest)>=14),hard:!!(recent&&v20(latest)<10),busy:due.length>=3,done:M.homework.some(function(h){return h.done&&h.due===iso(today0())}),offline:M.pro&&(navigator.onLine===false||networkOffline),eventKey:[latest?gkey(latest):"",due.length,M.homework.filter(function(h){return h.done&&h.due===iso(today0())}).length,navigator.onLine===false||networkOffline].join("|")};
 }
+function exchangeContext(e){return e.requires?"Après un chapitre déjà lu":e.context?"L’équipage fait le point":"La vie à bord"}
+function exchangeLines(e,limit){return e.lines.slice(0,limit||e.lines.length).map(function(line){var c=CarnetWest.characters.find(function(c){return c.id===line.who});return '<div class="crew-line"><img src="galaxy/'+c.image+'" alt="" loading="lazy"><div><b>'+esc(c.name)+'</b><p>'+esc(line.text)+'</p></div></div>'}).join("")}
+function renderCrewLounge(next){
+  var box=document.getElementById("crew-lounge");if(!isWest()){box.innerHTML="";return}
+  var state=exchangeState(),facts=exchangeFacts(),e;
+  if(crewExpanded&&!next)e=HoloExchanges.exchanges.find(function(e){return e.id===state.current});
+  if(!e)e=HoloExchanges.choose(state,facts,!!next);
+  save();var unseen=!state.read||!state.read[e.id];
+  box.innerHTML='<section class="crew-lounge"><div class="crew-lounge-head"><span class="west-kicker">'+exchangeContext(e)+'</span><span class="crew-new">'+(unseen?'À découvrir':'Déjà lu')+'</span></div><h2>'+esc(e.title)+'</h2>'+exchangeLines(e,crewExpanded?0:2)+
+    '<button class="crew-expand" data-act="crew-expand" aria-expanded="'+crewExpanded+'">'+(crewExpanded?'Réduire l’échange':'Lire la conversation · '+e.lines.length+' répliques')+'</button>'+
+    '<div class="crew-actions"><button data-act="crew-next">Autre échange ↻</button><button data-act="crew-archive">Conversations lues</button></div></section>';
+}
+function openExchangeArchive(){
+  var state=exchangeState(),list=HoloExchanges.exchanges.filter(function(e){return state.read&&state.read[e.id]});
+  openSheet(top("Conversations à bord","Les échanges que tu as déjà lus, à retrouver quand tu veux.")+(list.length?'<div class="list">'+list.map(function(e){return '<button class="item story-entry" data-exchange="'+e.id+'"><span class="main"><span class="ttl">'+esc(e.title)+'</span><span class="story-hint">'+exchangeContext(e)+'</span></span><span aria-hidden="true">→</span></button>'}).join("")+'</div>':'<p class="note">Ouvre une conversation sur l’accueil pour la garder ici.</p>'));
+}
+function openExchange(id){var state=exchangeState(),e=HoloExchanges.exchanges.find(function(e){return e.id===id});if(!e||!state.read||!state.read[id])return;openSheet(top(e.title,exchangeContext(e))+'<div class="crew-transcript">'+exchangeLines(e)+'</div><button class="btn ghost" data-act="crew-archive">Retour aux conversations</button>')}
 function renderJournal(){
   var today=iso(today0());if(!journalDay)journalDay=today;
   var box=document.getElementById("hw-list"),pending=Object.keys(S.pro.pending||{}).length;
@@ -761,16 +784,41 @@ function renderJournal(){
     return;
   }
   var items=CarnetChronicles.homeworkForDay(M.homework,journalDay),date=parseISO(journalDay),finished=M.homework.filter(function(h){return h.due===journalDay&&h.done}).length;
-  box.innerHTML=notice+'<div class="journal-tools"><button data-act="journal-close">Fermer</button><button data-act="journal-today">Aujourd’hui</button><label class="journal-date-picker">Choisir une date<input aria-label="Date de la page" type="date" id="journal-date" value="'+journalDay+'"></label></div>'+
-    '<article class="journal-page '+journalTurn+'" aria-label="Devoirs du '+esc(journalDay)+'"><header><span class="journal-month">'+esc(date.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><h2>'+esc(cap(date.toLocaleDateString("fr-FR",{weekday:"long"})))+' <b>'+date.getDate()+'</b></h2><span class="journal-caption">À faire pour ce jour</span></header>'+
+  box.innerHTML=notice+'<div class="journal-tools"><button data-act="journal-close">Fermer</button><button data-act="journal-today">Aujourd’hui</button><button data-act="journal-next-task">Prochain jour avec devoirs →</button><label class="journal-date-picker">Choisir une date<input aria-label="Date de la page" type="date" id="journal-date" value="'+journalDay+'"></label></div>'+
+    '<article tabindex="0" class="journal-page '+journalTurn+'" aria-label="Devoirs du '+esc(journalDay)+'"><header><span class="journal-month">'+esc(date.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><h2>'+esc(cap(date.toLocaleDateString("fr-FR",{weekday:"long"})))+' <b>'+date.getDate()+'</b></h2><span class="journal-caption">À faire pour ce jour</span></header>'+
     '<div class="journal-tasks">'+(items.length?items.map(hwRow).join(""):'<p class="journal-empty">'+(notice?'Les devoirs de cette page ne sont pas confirmés.':M.homeworkRange&&(journalDay<M.homeworkRange.from||journalDay>M.homeworkRange.to)?'Cette date est en dehors de la période chargée.':finished?'Tout est terminé sur cette page.':'Aucun devoir chargé pour cette date.')+'</p>')+'</div>'+
     (finished?'<p class="journal-finished">'+finished+' travail'+(finished>1?'s':'')+' terminé'+(finished>1?'s':'')+'</p>':'')+
     '<footer><button data-journal-step="-1" aria-label="Jour précédent">←</button><span>'+esc(fdate(journalDay))+'</span><button data-journal-step="1" aria-label="Jour suivant">→</button></footer></article>'+
+    '<p class="journal-gesture-hint">Glisse à gauche ou à droite pour changer de jour.</p>'+
     (pending?'<p class="journal-sync">'+pending+' modification'+(pending>1?'s':'')+' en attente d’envoi à Pronote.</p>':'')+
     (lastHwUndo?'<button class="btn ghost" data-act="journal-undo">Annuler la dernière case cochée</button>':'');
   journalTurn="";
 }
 function moveJournal(n){journalDay=iso(addDays(parseISO(journalDay||iso(today0())),n));journalTurn=n>0?"turn-forward":"turn-back";renderJournal();var b=document.querySelector('[data-journal-step="'+n+'"]');if(b)b.focus()}
+function openJournalAt(day){show("devoirs");journalOpen=true;journalDay=day;journalTurn="turn-forward";renderHw();var page=document.querySelector(".journal-page");if(page&&page.scrollIntoView)page.scrollIntoView({block:"start",behavior:"auto"})}
+function nextJournalTask(){var day=HoloFlightdeck.nextHomeworkDay(M.homework,journalDay||iso(today0()));if(day){journalDay=day;journalTurn="turn-forward";renderJournal()}else toast("Aucun autre devoir chargé après cette date.")}
+var journalGesture=null,suppressJournalClick=0;
+var journalSurface=document.getElementById("hw-list");
+journalSurface.addEventListener("touchstart",function(e){
+  journalGesture=null;var page=e.target.closest(".journal-page");
+  if(!page||e.touches.length!==1||e.target.closest("button,input,textarea,select,a"))return;
+  var t=e.touches[0];if(t.clientX<24||t.clientX>window.innerWidth-24)return;
+  journalGesture={x:t.clientX,y:t.clientY,time:Date.now(),page:page};
+},{passive:true});
+journalSurface.addEventListener("touchmove",function(e){
+  if(!journalGesture)return;if(e.touches.length!==1){journalGesture=null;return}
+  var dx=e.touches[0].clientX-journalGesture.x,dy=e.touches[0].clientY-journalGesture.y;
+  if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){journalGesture=null;return}
+  if(Math.abs(dx)>20&&Math.abs(dx)>Math.abs(dy)*1.7&&e.cancelable)e.preventDefault();
+},{passive:false});
+journalSurface.addEventListener("touchcancel",function(){journalGesture=null},{passive:true});
+journalSurface.addEventListener("touchend",function(e){
+  var start=journalGesture;journalGesture=null;if(!start||!start.page.isConnected||e.changedTouches.length!==1)return;
+  var t=e.changedTouches[0],n=HoloFlightdeck.swipe(start,{x:t.clientX,y:t.clientY,time:Date.now()});
+  if(n){suppressJournalClick=Date.now()+400;actx();sfx("page");moveJournal(n)}
+},{passive:true});
+journalSurface.addEventListener("click",function(e){if(Date.now()<suppressJournalClick){e.preventDefault();e.stopPropagation()}},true);
+journalSurface.addEventListener("keydown",function(e){if(!e.target.matches(".journal-page")||["ArrowLeft","ArrowRight"].indexOf(e.key)<0)return;e.preventDefault();moveJournal(e.key==="ArrowRight"?1:-1);var page=document.querySelector(".journal-page");if(page)page.focus()});
 function setScene(tab){document.body.setAttribute("data-scene",tab);var title=document.getElementById("vs-title");if(title)title.textContent="Vie scolaire"}
 
 /* ================= modèle unifié (démo ou Pronote) ================= */
@@ -934,13 +982,31 @@ function gradePill(g){
 function flags(g){return (g.bonus?'<span class="flag">Bonus</span>':"")+(g.optional?'<span class="flag">Facultative</span>':"")}
 
 /* ================= ACCUEIL ================= */
+function renderSyncStatus(){
+  var info=HoloFlightdeck.syncStatus({pro:M.pro,offline:navigator.onLine===false||networkOffline,reauth:S.pro.needReauth,syncing:syncing,error:S.pro.lastError,partial:M.errors.length>0,serverDown:SERVER.checked&&!SERVER.ok,lastSync:S.pro.lastSync,pending:Object.keys(S.pro.pending||{}).length});
+  var box=document.getElementById("sync-status");box.className="sync-status "+info.kind;
+  box.innerHTML='<span class="sync-dot" aria-hidden="true"></span><span>'+esc(info.text)+'</span>'+(M.pro?'<button data-act="'+(S.pro.needReauth?'login':'sync')+'" '+(syncing?'disabled':'')+' aria-label="'+(S.pro.needReauth?'Reconnecter Pronote':'Actualiser les données')+'">'+(S.pro.needReauth?'Reconnecter':'↻')+'</button>':'');
+}
 function renderHeader(){
-  var t=today0();
-  document.getElementById("today-lbl").innerHTML=esc(cap(t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})))+
-    (M.pro?'<span class="sync">'+(syncing?"Actualisation…":S.pro.lastSync?"Actualisé "+ago(S.pro.lastSync):"")+'</span>':"");
+  var t=today0();renderSyncStatus();
+  document.getElementById("today-lbl").textContent=cap(t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}));
   var first=S.name||(M.user&&M.user.name?M.user.name.split(" ").slice(-1)[0]:"");
   document.getElementById("hello").textContent=first?"Hey "+first+" !":"Hey !";
   var rb=document.getElementById("refresh");rb.style.display=M.pro||S.pro.needReauth?"flex":"none";rb.className="icbtn"+(syncing?" spin":"");
+}
+function renderHomeBrief(next,hw,last){
+  var day=iso(today0()),newKeys=S.pro.unreadGrades||[],fresh=M.pro?M.grades.filter(function(g){return newKeys.indexOf(gkey(g))>=0}):[];
+  var lessonIssue=sectionNotice("emploi du temps","lessons"),hwIssue=sectionNotice("devoirs","homework"),gradeIssue=M.errors.some(function(e){return e.part==="tout"||e.part.indexOf("notes")===0});
+  var late=hw.filter(function(h){return h.due<day}).length,latest=(fresh.length?fresh:last)[0];
+  document.getElementById("home-brief").innerHTML='<span class="west-kicker">L’essentiel, maintenant</span><div class="brief-rows">'+
+    '<button class="brief-row" data-tab="edt"'+(next?' data-day="'+next.start.slice(0,10)+'"':'')+'><span class="brief-icon" aria-hidden="true">◷</span><span><small>'+(next&&next.start<=nowStamp()?'Cours en cours':'Prochain cours')+(lessonIssue?' · à actualiser':'')+'</small><b>'+esc(next?pretty(next.subj):lessonIssue?'Cours non confirmés':'Aucun cours chargé à venir')+'</b><em>'+esc(next?relDay(next.start.slice(0,10))+" · "+hm(next.start)+(next.room?" · "+next.room:""):lessonIssue?'Vérifier la synchronisation':'Consulter l’emploi du temps')+'</em></span><span aria-hidden="true">→</span></button>'+
+    '<button class="brief-row" '+(hw.length?'data-journal-date="'+hw[0].due+'"':'data-tab="devoirs"')+'><span class="brief-icon" aria-hidden="true">◇</span><span><small>Devoirs prioritaires'+(hwIssue?' · à actualiser':'')+'</small><b>'+esc(hw.length?hw.length+" à faire"+(late?" · "+late+" en retard":""):hwIssue?'Devoirs non confirmés':'Rien d’urgent parmi les devoirs chargés')+'</b><em>'+esc(hw.length?pretty(hw[0].subj)+" · "+relDay(hw[0].due):'Ouvrir le datapad')+'</em></span><span aria-hidden="true">→</span></button>'+
+    '<button class="brief-row" data-tab="notes"><span class="brief-icon" aria-hidden="true">✧</span><span><small>'+(fresh.length?fresh.length+' nouvelle'+(fresh.length>1?'s':'')+' note'+(fresh.length>1?'s':''):'Dernières notes')+(gradeIssue?' · à actualiser':'')+'</small><b>'+esc(latest?pretty(latest.subj)+" · "+(latest.v===null?latest.status||'Mention':fnum(latest.v)+"/"+fnum(latest.out)):gradeIssue?'Notes non confirmées':'Pas encore de note')+'</b><em>'+esc(latest?latest.title:'Consulter les résultats')+'</em></span><span aria-hidden="true">→</span></button></div>';
+}
+function rememberNewGrades(previous,next){
+  var known=S.pro.knownGradeKeys||(previous&&previous.grades||[]).map(gkey),fresh=(next.grades||[]).map(gkey).filter(function(k){return known.indexOf(k)<0});
+  S.pro.unreadGrades=(S.pro.unreadGrades||[]).concat(fresh).filter(function(k,i,a){return a.indexOf(k)===i}).slice(-200);
+  S.pro.knownGradeKeys=known.concat(fresh).slice(-1500);
 }
 function renderHome(){
   renderHeader();
@@ -976,7 +1042,7 @@ function renderHome(){
       '<div class="muted" style="font-size:13px">'+esc([next.room,next.teacher].filter(Boolean).join(" · "))+'</div>'+lessonTags(next,false)+'</div></div>';
   } else {
     var hol=holidayOn(iso(t));
-    hn.innerHTML='<div class="card empty">'+(hol?"🌴 "+esc(hol):"Aucun cours prévu prochainement")+'</div>';
+    hn.innerHTML=sectionNotice("emploi du temps","lessons")||'<div class="card empty">'+(hol?"🌴 "+esc(hol):"Aucun cours prévu prochainement")+'</div>';
   }
 
   var last=M.grades.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,8);
@@ -986,8 +1052,9 @@ function renderHome(){
     '<div class="card empty" style="width:100%">Pas encore de notes</div>';
 
   var lim=iso(nextSchoolDay(t,2));
-  var hw=M.homework.filter(function(h){return !h.done&&h.due>=iso(t)&&h.due<=lim}).sort(function(a,b){return a.due<b.due?-1:1});
-  document.getElementById("home-hw").innerHTML=hw.length?'<div class="list">'+hw.map(hwRow).join("")+'</div>':'<div class="card empty">Rien à rendre d\'ici '+esc(relDay(lim).toLowerCase())+' 🎉</div>';
+  var hw=M.homework.filter(function(h){return !h.done&&h.due<=lim}).sort(function(a,b){return a.due<b.due?-1:1});
+  document.getElementById("home-hw").innerHTML=sectionNotice("devoirs","homework")+(hw.length?'<div class="list">'+hw.map(hwRow).join("")+'</div>':'<div class="card empty">Rien à rendre d\'ici '+esc(relDay(lim).toLowerCase())+' 🎉</div>');
+  renderHomeBrief(next,hw,last);renderCrewLounge(false);
 }
 function lessonTags(l,withLive){
   var t=[];
@@ -1299,7 +1366,7 @@ function openLogin(){
     var sc=document.getElementById("scode");if(sc){S.pro.code=sc.value.trim();save()}
     lgo.disabled=true;lgo.textContent="Connexion à Pronote…";lerr.textContent="";
     callApi("login",{qr:qr,pin:pin.value,deviceUUID:S.pro.deviceUUID}).then(function(out){
-      S.mode="pronote";S.pro.auth=out.auth;S.pro.data=out.data;S.pro.lastSync=Date.now();S.pro.needReauth=false;S.pro.lastError=null;S.pro.pending={};S.period=null;
+      S.mode="pronote";S.pro.auth=out.auth;S.pro.data=out.data;S.pro.lastSync=Date.now();S.pro.needReauth=false;S.pro.lastError=null;S.pro.pending={};S.pro.unreadGrades=[];S.pro.knownGradeKeys=(out.data&&out.data.grades||[]).map(gkey);S.period=null;
       save();closeSheet();edtDay=null;renderAll();toast("Connecté à Pronote ✓");
     }).catch(function(err){
       lgo.disabled=false;lgo.textContent="Se connecter";
@@ -1329,11 +1396,12 @@ function openInstall(){
 }
 
 /* ================= actualisation ================= */
-var syncing=false,syncTimer=null;
+var syncing=false,syncTimer=null,networkOffline=false;
 function lockTake(){try{var t=+localStorage.getItem(LOCK)||0;if(Date.now()-t<50000)return false;localStorage.setItem(LOCK,String(Date.now()))}catch(e){}return true}
 function lockFree(){try{localStorage.removeItem(LOCK)}catch(e){}}
 function sync(manual){
   if(syncing)return;
+  if(navigator.onLine===false){networkOffline=true;renderHeader();if(manual)toast("Données hors ligne : actualisation au retour du réseau");return}
   if(S.mode!=="pronote"||!S.pro.auth){if(manual&&S.pro.needReauth)openLogin();return}
   if(!SERVER.ok){if(manual)toast("Serveur injoignable");return}
   if(!lockTake()){if(manual)toast("Actualisation déjà en cours");return}
@@ -1343,14 +1411,14 @@ function sync(manual){
   callApi("sync",{auth:S.pro.auth,actions:actions}).then(function(out){
     S.pro.auth=out.auth;save(); // le nouveau jeton d'abord : l'ancien ne marche plus
     if(out.data&&out.data.version){
-      S.pro.data=mergePronoteData(S.pro.data,out.data);S.pro.lastSync=Date.now();
+      rememberNewGrades(S.pro.data,out.data);networkOffline=false;S.pro.data=mergePronoteData(S.pro.data,out.data);S.pro.lastSync=Date.now();
       (out.data.actions||[]).forEach(function(a){if((a.ok||a.reason==="introuvable")&&S.pro.pending[a.key]===sent[a.key])delete S.pro.pending[a.key]});
       S.pro.lastError=out.data.errors&&out.data.errors.length?"Partiel : "+out.data.errors.map(function(e){return e.part}).join(", "):null;
     } else S.pro.lastError="Connexion réussie mais données illisibles";
     if(manual)toast(S.pro.lastError?"Actualisation incomplète : certaines rubriques n’ont pas chargé.":"À jour ✓");
   }).catch(function(err){
     if(err.code==="reauth"||err.code==="qr"){S.pro.auth=null;S.pro.needReauth=true;S.pro.lastError=null}
-    else if(err.code==="offline"){if(manual)toast("Pas de réseau : données hors ligne")}
+    else if(err.code==="offline"){networkOffline=true;if(manual)toast("Pas de réseau : données hors ligne")}
     else S.pro.lastError=err.message;
   }).then(function(){syncing=false;lockFree();save();renderAll()});
 }
@@ -1362,7 +1430,7 @@ function openSettings(){
   var conn;
   if(S.mode==="pronote"&&S.pro.data){
     var u=S.pro.data.user||{};
-    conn='<div class="card"><b>Connecté à Pronote</b><div class="note" style="margin-top:4px">'+esc([u.name,u.className,u.school].filter(Boolean).join(" · "))+'<br>Dernière actualisation : '+(S.pro.lastSync?esc(ago(S.pro.lastSync)):"jamais")+
+    conn='<div class="card"><b>Connecté à Pronote</b><div class="note" style="margin-top:4px">'+esc([u.name,u.className,u.school].filter(Boolean).join(" · "))+'<br>Dernière actualisation : '+(S.pro.lastSync?esc(HoloFlightdeck.stamp(S.pro.lastSync)):"jamais")+
       (Object.keys(S.pro.pending).length?'<br>'+Object.keys(S.pro.pending).length+' devoir(s) à envoyer à Pronote':"")+
       (S.pro.data.errors&&S.pro.data.errors.length?'<br><span style="color:var(--mid)">Non chargé : '+esc(S.pro.data.errors.map(function(e){return e.part+" ("+e.error+")"}).join(", "))+'</span>':"")+
       (S.pro.lastError?'<br><span style="color:var(--bad)">'+esc(S.pro.lastError)+'</span>':"")+'</div>'+
@@ -1382,6 +1450,7 @@ function openSettings(){
 var TABS=["accueil","notes","edt","devoirs","viesco"],cur="accueil";
 function show(tab){
   if(TABS.indexOf(tab)<0)tab="accueil";var before=cur;cur=tab;
+  if(tab==="notes"&&M.pro){S.pro.unreadGrades=[];save();renderHome()}
   setScene(tab);if(tab==="devoirs"&&before!==tab){journalOpen=false;journalDay=iso(today0());renderHw()}
   if(tab==="viesco")renderVieSco();
   TABS.forEach(function(t){document.getElementById("v-"+t).className="view"+(t===tab?" on":"")});
@@ -1411,6 +1480,8 @@ document.addEventListener("click",function(e){
 },true);
 
 document.addEventListener("click",function(e){
+  var exchange=e.target.closest("[data-exchange]");if(exchange){openExchange(exchange.getAttribute("data-exchange"));return}
+  var journalLink=e.target.closest("[data-journal-date]");if(journalLink){openJournalAt(journalLink.getAttribute("data-journal-date"));return}
   var story=e.target.closest("[data-story]");if(story){playStory(story.getAttribute("data-story"));return}
   var page=e.target.closest("[data-journal-step]");if(page){moveJournal(+page.getAttribute("data-journal-step"));return}
   var cp=e.target.closest("[data-companion]");
@@ -1458,6 +1529,10 @@ document.addEventListener("click",function(e){
     else if(a==="trophies")openTrophies();
     else if(a==="crew")openCrew();
     else if(a==="stories")openStories();
+    else if(a==="crew-expand"){crewExpanded=!crewExpanded;if(crewExpanded){var st=exchangeState();st.read=st.read||{};st.read[st.current]=iso(today0());save()}renderCrewLounge(false)}
+    else if(a==="crew-next"){crewExpanded=false;renderCrewLounge(true)}
+    else if(a==="crew-archive")openExchangeArchive();
+    else if(a==="journal-next-task")nextJournalTask();
     else if(a==="journal-open"){journalDay=iso(today0());journalOpen=true;journalTurn="turn-forward";renderHw()}
     else if(a==="journal-close"){journalOpen=false;renderHw()}
     else if(a==="journal-today"){journalDay=iso(today0());journalTurn="turn-forward";renderHw()}
@@ -1481,6 +1556,9 @@ document.addEventListener("click",function(e){
   }
 });
 document.addEventListener("change",function(e){if(e.target.id==="journal-date"&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){journalDay=e.target.value;journalTurn="turn-forward";renderJournal()}});
+window.addEventListener("offline",function(){networkOffline=true;renderHeader();renderCrewLounge(false)});
+window.addEventListener("online",function(){networkOffline=false;renderHeader();renderCrewLounge(false);checkServer().then(function(){renderHeader();sync(false)})});
+setInterval(function(){if(document.visibilityState!=="hidden")renderHeader()},60000);
 window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
 document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".poster[role=button]")){e.preventDefault();show("notes")}});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){renderAll();maybeSync()}});
