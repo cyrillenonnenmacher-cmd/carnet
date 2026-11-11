@@ -3,12 +3,12 @@ import fs from "node:fs";
 import vm from "node:vm";
 const elements=new Map(),storage=new Map();
 function element(id){
-  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",className:"",style:{},scrollTop:0,listeners:{},addEventListener(type,fn){this.listeners[type]=fn},setAttribute(){},focus(){},classList:{contains(){return false}}});
+  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",className:"",style:{setProperty(k,v){this[k]=v}},scrollTop:0,listeners:{},addEventListener(type,fn){this.listeners[type]=fn},setAttribute(){},focus(){},classList:{contains(){return false},toggle(){},add(){},remove(){}}});
   return elements.get(id);
 }
 const context={console,Date,Math,URL,Promise,
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
-  document:{getElementById:element,querySelectorAll:()=>[],querySelector:()=>element("query"),addEventListener(){},body:element("body"),visibilityState:"visible"},
+  document:{getElementById:element,querySelectorAll:()=>[],querySelector:()=>element("query"),addEventListener(){},body:element("body"),documentElement:element("root"),visibilityState:"visible"},
   setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},
   location:{hash:"",protocol:"http:"},history:{replaceState(){}},navigator:{},addEventListener(){},scrollTo(){},matchMedia:()=>({matches:true})
 };
@@ -40,7 +40,7 @@ let script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const boot=script.lastIndexOf("\napplyTheme();\n");
 assert.ok(boot>0);
 script=script.slice(0,boot)+`
-window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderEdt:renderEdt,mergePronoteData:mergePronoteData,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,renderHome:renderHome,renderCrewLounge:renderCrewLounge,exchangeState:exchangeState,nextJournalTask:nextJournalTask,rememberNewGrades:rememberNewGrades,maybeStory:maybeStory,expandCrew:function(){crewExpanded=true},playStory:playStory,
+window.TestApp={state:S,buildModel:buildModel,toggleHw:toggleHw,renderHw:renderHw,renderEdt:renderEdt,mergePronoteData:mergePronoteData,renderVieSco:renderVieSco,renderHeader:renderHeader,checkLore:checkLore,storyState:storyState,openStories:openStories,moveJournal:moveJournal,renderHome:renderHome,renderCrewLounge:renderCrewLounge,exchangeState:exchangeState,nextJournalTask:nextJournalTask,rememberNewGrades:rememberNewGrades,maybeStory:maybeStory,expandCrew:function(){crewExpanded=true},playStory:playStory,panelTransparency:panelTransparency,applyPanelTransparency:applyPanelTransparency,openCustomize:openCustomize,
 today:function(){return iso(today0())},tomorrow:function(){return iso(addDays(today0(),1))},
 openJournal:function(day){journalOpen=true;journalDay=day;renderHw()},
 day:function(){return journalDay},model:function(){return M}};
@@ -144,3 +144,22 @@ app.playStory("v1");cinema.querySelector(".cinema-skip").listeners.click();asser
 app.playStory("v1");const length=C.episodes.find(e=>e.id==="v1").lines.length;
 for(let i=0;i<length;i++)cinema.querySelector(".cinema-next").listeners.click();assert.equal(lore.seen.v1,true);
 console.log("✓ compact dashboard, stable crew, swipe/scroll/edge controls, next homework day, unread grades and spoiler-safe cinematic completion");
+
+S.theme={pack:"galactic"};app.openCustomize();
+assert.match(element("sheet").innerHTML,/Transparence des panneaux/);
+assert.equal(app.panelTransparency(undefined),10);assert.equal(app.panelTransparency('bad'),10);
+assert.equal(app.panelTransparency(-20),0);assert.equal(app.panelTransparency(999),85);
+assert.equal(app.panelTransparency(43),45);
+const slider=element("panel-transparency");
+slider.listeners.input({target:{value:'60'}});
+assert.equal(S.theme.panelTransparency,60);
+assert.equal(element("root").style['--panel-alpha'],'0.4');
+assert.equal(element("panel-transparency-value").textContent,'60 %');
+const saved=JSON.parse(storage.get('holocarnet-v1'));
+assert.equal(saved.theme.panelTransparency,60,"slider saves immediately");
+S.theme=JSON.parse(JSON.stringify(saved.theme));app.applyPanelTransparency();
+assert.equal(element("root").style['--panel-alpha'],'0.4',"restored preference applies after reopening");
+slider.listeners.input({target:{value:'0'}});assert.equal(element("root").style['--panel-alpha'],'1');
+slider.listeners.input({target:{value:'85'}});assert.equal(element("root").style['--panel-alpha'],'0.15');
+S.theme={pack:"galactic"};app.applyPanelTransparency();assert.equal(element("root").style['--panel-alpha'],'0.9');
+console.log("✓ live transparency slider, numeric bounds, percentage label, saved preference and default reset");

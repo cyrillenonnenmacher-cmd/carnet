@@ -450,7 +450,16 @@ function hueShift(h,deg){var c=h2r(h).map(function(v){return v/255}),mx=Math.max
   hh=(hh+deg+360)%360;function f(n){var k=(n+hh/30)%12,a=ss*Math.min(l,1-l);return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))}
   return r2h([f(0),f(8),f(4)]);}
 function bgGet(){if(bgCache===undefined){try{bgCache=localStorage.getItem(BG_KEY)||null}catch(e){bgCache=null}}return bgCache}
+function panelTransparency(value){
+  if(value===undefined||value===null||value===""||!isFinite(Number(value)))return 10;
+  return Math.max(0,Math.min(85,Math.round(Number(value)/5)*5));
+}
+function applyPanelTransparency(){
+  var value=panelTransparency((S.theme||{}).panelTransparency);
+  document.documentElement.style.setProperty("--panel-alpha",String((100-value)/100));
+}
 function applyTheme(){
+  applyPanelTransparency();
   var t=S.theme||{},west=t.pack==="galactic",mode=west?"dark":(t.mode||"dark"),acc=west?"#80d7e4":(t.acc||DEF_ACC),light=mode==="light";
   document.body.classList.toggle("galactic",west);dustStop();
   document.body.classList.toggle("light",light);document.body.classList.toggle("black",mode==="black");
@@ -475,6 +484,7 @@ function openCustomize(){
   function segOpts(attr,cur,opts){return '<div class="seg" style="margin:0">'+opts.map(function(o){return '<button data-'+attr+'="'+o[0]+'" class="'+(cur===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
   openSheet(top("Personnaliser","Les changements s'appliquent tout de suite")+
     '<div class="field"><label>Ambiance</label>'+segOpts("pack",west?"galactic":"none",[["none","Classique"],["galactic","Star Wars"]])+'</div>'+
+    (west?'<div class="field panel-transparency-setting"><label for="panel-transparency">Transparence des panneaux <output id="panel-transparency-value" for="panel-transparency">'+panelTransparency(t.panelTransparency)+' %</output></label><input type="range" id="panel-transparency" min="0" max="85" step="5" value="'+panelTransparency(t.panelTransparency)+'" aria-describedby="panel-transparency-hint"><div class="range-labels"><span>Opaque</span><span>Décor plus visible</span></div><p class="note" id="panel-transparency-hint">Le fond des informations devient plus transparent. Les textes gardent toute leur netteté. Le réglage est enregistré sur cet appareil.</p><div class="transparency-preview" aria-label="Aperçu de la transparence"><div class="preview-panel"><small>APERÇU · PROCHAIN COURS</small><b>Mathématiques</b><span>10 h 00 · Salle 204</span></div></div></div>':"")+
     (west?'<div class="field"><label>Ton compagnon</label>'+segOpts("wname",w.name,WEST_NAMES.map(function(n){return [n,n]}))+'</div>'+
       '<div class="field"><label>Intro au lancement</label>'+segOpts("wintro",w.intro,[["always","À chaque fois"],["daily","1 fois/jour"],["never","Jamais"]])+'</div>'+
       '<div class="field"><label>Bruitages</label>'+segOpts("wsound",w.sound?"on":"off",[["on","Activés"],["off","Coupés"]])+'<div class="note" style="margin:6px 4px 0">Un froissement discret, facultatif, uniquement pour le datapad. Les changements d’onglet restent silencieux.</div></div>'+
@@ -490,6 +500,8 @@ function openCustomize(){
     '</div><div class="err" id="perr"></div>'+
     '<button class="btn ghost" data-act="theme-reset">Revenir au style d\'origine</button>',{custom:true});
   sheet.scrollTop=keep;
+  var transparency=document.getElementById("panel-transparency");
+  if(transparency)transparency.addEventListener("input",function(e){var value=panelTransparency(e.target.value);setTheme("panelTransparency",value);document.getElementById("panel-transparency-value").textContent=value+" %"});
   var cc=document.getElementById("acccustom");
   if(cc)cc.addEventListener("input",function(e){setTheme("acc",e.target.value)});
   if(cc)cc.addEventListener("change",function(e){setTheme("acc",e.target.value);openCustomize()});
@@ -530,7 +542,7 @@ function starSvg(){var p=[];for(var i=0;i<12;i++){var r=i%2?14:32,a=Math.PI/6*i-
 var TUMBLE='<svg viewBox="0 0 80 80"><g fill="none" stroke="#8a6a3a" stroke-width="2.2" stroke-linecap="round"><circle cx="40" cy="40" r="30"/><path d="M14 30 Q40 10 66 32 M12 46 Q40 70 68 46 M24 16 Q34 44 22 66 M56 14 Q46 40 58 66 M18 40 Q40 24 62 40 Q40 58 18 40"/></g></svg>';
 
 /* --- répliques (originales) --- */
-var AVG_C=[[16,"Très beau résultat. Le reste de l’escadrille va en entendre parler."],[14,"C’est bien, ça."],[12,"Les bases sont solides."],[10,"On peut encore consolider ça."],[0,"Bon. On va regarder ce qui coince."]];
+var AVG_C=[[16,"Excellent rapport de mission !"],[14,"Beau résultat au tableau."],[12,"Le détail par matière est dans les archives."],[10,"Les derniers résultats sont dans le datapad."],[0,"Tu peux consulter le détail par matière et les dernières notes."]];
 var RECORD=["Tiens, c’est ton meilleur résultat !","T’avais pas encore fait aussi bien !"];
 var ACH_LINES=["Ah, t’as débloqué un truc. Fais voir.","Un de plus. Je te le garde.","Tiens. Celui-là, il est à toi."];
 
@@ -653,9 +665,9 @@ function introLines(){
   var hol=holidayOn(iso(t));if(hol)out.push("C’est "+hol.toLowerCase().replace(/^vacances/,"les vacances")+". T’es en vacances, profite un peu.");
   if(g.avg!==null){
     var c="";for(var i=0;i<AVG_C.length;i++)if(g.avg>=AVG_C[i][0]){c=AVG_C[i][1];break}
-    out.push("Alors… "+fmt(g.avg)+" de moyenne. "+c);
+    out.push("Au rapport : "+fmt(g.avg)+" de moyenne. "+c);
     var wk=generalCalc(p,{upTo:iso(addDays(t,-7))}).avg,nw=generalCalc(p).avg;
-    if(wk!==null&&nw!==null){var d=nw-wk;if(d>=.05)out.push("T’as gagné "+fmt(d)+" cette semaine. C’est bien.");else if(d<=-.05)out.push("T’as perdu "+fmt(-d)+" cette semaine. Faudra regarder ça.")}
+    if(wk!==null&&nw!==null){var d=nw-wk;if(d>=.05)out.push("T’as gagné "+fmt(d)+" cette semaine. C’est bien.");else if(d<=-.05)out.push("T’as perdu "+fmt(-d)+" cette semaine. Le détail est dans les notes.")}
   } else out.push("Pas encore de notes pour cette période. On reviendra voir.");
   var nb=RQ.filter(function(e){return e.type==="grade"}).length;
   if(nb)out.push(nb===1?"Une nouvelle note est tombée. On regarde ça juste après.":nb+" nouvelles notes sont tombées. On regarde ça juste après.");
@@ -666,7 +678,7 @@ function introLines(){
   if(soon.length)out.push("Bonne nouvelle : "+pretty(soon[0].subj)+" est annulé "+(soon[0].start.slice(0,10)===iso(t)?"aujourd'hui":relDay(soon[0].start.slice(0,10)).toLowerCase())+".");
   var hw=M.homework.filter(function(h){return !h.done&&h.due>iso(t)&&h.due<=lim});
   if(hw.length){var subs=[];hw.forEach(function(h){var n=pretty(h.subj);if(subs.indexOf(n)<0)subs.push(n)});out.push(hw.length+" devoir"+(hw.length>1?"s":"")+" pour "+relDay(lim).toLowerCase()+" : "+subs.join(", ")+".")}
-  else if(!hol)out.push("Rien à rendre pour "+relDay(lim).toLowerCase()+". Ça te laisse un peu de temps.");
+  else if(!hol)out.push("Rien à rendre pour "+relDay(lim).toLowerCase()+". Programme dégagé de ce côté-là.");
   out.push(speech("closer"));
   return out;
 }

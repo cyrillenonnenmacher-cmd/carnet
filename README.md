@@ -1,6 +1,6 @@
 # Holocarnet — Journal de bord
 
-Application scolaire installable sur téléphone, dérivée de Carnet. Univers Star Wars avec cinq décors photographiques, trois personnages originaux, 135 répliques, 36 conversations entre les trois compagnons et douze chapitres du « Signal de Jedha ».
+Application scolaire installable sur téléphone, dérivée de Carnet. Univers Star Wars avec cinq décors photographiques, trois personnages originaux, 150 répliques, 42 conversations entre les trois compagnons et douze chapitres du « Signal de Jedha ».
 
 ## Utilisation
 
@@ -14,12 +14,14 @@ Application scolaire installable sur téléphone, dérivée de Carnet. Univers S
 
 Un seul fond par onglet : portrait centré, proportions conservées, sans agrandissement pour remplir l’écran. Un dégradé sombre protège la lecture et raccorde le décor au fond de page. Les grandes images répétées entre le titre et les données ont été retirées ; les notes, cours et devoirs arrivent directement sous leur en-tête.
 
+Dans Réglages → Personnaliser, le curseur **Transparence des panneaux** (0 à 85 %) agit immédiatement sur leur fond, avec aperçu. Les textes restent opaques. La préférence est enregistrée sur l’appareil.
+
 ## Vie à bord et accueil
 
 - L’essentiel apparaît avant les décors : prochain cours, devoirs prioritaires (retards compris), notes non encore consultées.
 - Glissement horizontal dans le datapad, boutons de jour et raccourci vers le prochain jour contenant des devoirs inachevés. Le défilement vertical et les cases à cocher restent indépendants.
 - Statut global : heure des dernières données, hors ligne, chargement partiel, reconnexion ou modifications en attente.
-- 36 conversations (165 répliques) : vie quotidienne, réactions aux résultats et aux chapitres déjà lus. Lecture volontaire, échange stable pendant la lecture, archives des conversations lues. Les scènes ne surgissent plus automatiquement. Passer une scène ne la marque pas comme lue.
+- 42 conversations (189 répliques) : vie quotidienne, réactions aux résultats et aux chapitres déjà lus. Lecture volontaire, échange stable pendant la lecture, archives des conversations lues. Les scènes ne surgissent plus automatiquement. Passer une scène ne la marque pas comme lue.
 
 ## Développement et déploiement
 
