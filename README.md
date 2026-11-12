@@ -9,6 +9,7 @@ Application scolaire personnelle en français, installable sur Android et iPhone
 - Détachement Atlas : Jeanne « Vega » Martin, Laurent « Roc » Morel et Lucas « Écho » Benali, avec trois portraits en équipement d’opérations spéciales, 60 répliques et 15 échanges. Neuf scènes racontent une mission nocturne sous trois points de vue ; elles restent accessibles volontairement, débloquées par le temps ou l’activité scolaire. Le renouvellement du récit conserve les données scolaires, les objectifs sportifs et les dates de progression.
 - Défi physique configurable : pompes, tractions facultatives, variantes, jours de renforcement, marche facultative, compteurs, minuteur et historique. Aucune progression automatique ni pénalité pour une journée passée.
 - Transparence réglable et six ambiances d’entraînement et d’opérations spéciales : camp au coucher du soleil, hélicoptère, piste aérienne, salle de briefing, appui blindé et commandos marins. Le dossier de devoirs reprend une préparation de mission avec voyants animés, bips discrets désactivables et froissements facultatifs. Navigation entre onglets silencieuse.
+- Intro Atlas au lancement, transition courte vers le noir, passage immédiat et mode de mouvement réduit. Une présentation par session, désactivation et replay depuis la configuration du poste. Réglages organisés en profil opérateur, liaison ÉcoleDirecte, affichage, ambiance, entraînement, installation et données.
 - Mode démonstration explicite, installation PWA et consultation hors ligne des données déjà enregistrées.
 
 ## ÉcoleDirecte

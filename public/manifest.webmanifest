@@ -1,1 +1,25 @@
-{"id":"/quartier-libre","name":"Quartier Libre","short_name":"Quartier Libre","description":"Journal scolaire ÉcoleDirecte et défis personnels","lang":"fr","start_url":"/","scope":"/","display":"standalone","background_color":"#17251d","theme_color":"#17251d","icons":[{"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "/quartier-libre",
+  "name": "Quartier Libre",
+  "short_name": "Quartier Libre",
+  "description": "Ton poste Atlas : cours et dossiers ÉcoleDirecte, archives du détachement et entraînement.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17251d",
+  "theme_color": "#17251d",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
