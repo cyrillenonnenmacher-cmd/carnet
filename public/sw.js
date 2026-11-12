@@ -1,4 +1,4 @@
-const CACHE='quartier-libre-shell-v1';
+const CACHE='quartier-libre-shell-v2-mixed-crew';
 const SHELL=['/','/index.html','/app.js','/core.js','/content.js','/style.css','/manifest.webmanifest',...['home','notes','edt','devoirs','viesco','sport','martin','morel','benali'].map(k=>'/assets/'+k+'.webp'),...['icon.svg','icon-180.png','icon-192.png','icon-512.png','page-1.mp3','page-2.mp3','page-3.mp3'].map(k=>'/assets/'+k)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('quartier-libre-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
