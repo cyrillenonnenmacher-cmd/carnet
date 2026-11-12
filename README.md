@@ -38,3 +38,9 @@ Les tests ne remplacent pas une connexion au compte Pronote du destinataire ni u
 URL publique : https://holocarnet-alliance.vercel.app/ — aucun compte Vercel nécessaire. Les protections des déploiements de prévisualisation sont conservées.
 
 Documentation : https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt et https://support.google.com/chrome/answer/9658361
+
+## Android et lecture du QR Pronote
+
+Le lecteur traite la capture localement, essaie plusieurs cadrages et utilise BarcodeDetector lorsque le navigateur le propose. Repli automatique sur jsQR, taille des canevas limitée et progression affichée. Une image floue ou trop petite peut demander un recadrage avec sa bordure blanche. Les tests utilisent des QR fictifs, jamais un compte réel. Le Motorola e13 du destinataire reste à tester directement.
+
+Les icônes Destroyer utilisent de nouveaux noms de fichiers pour faciliter leur actualisation, avec une variante maskable Android. L’actualisation d’une icône déjà installée dépend du lanceur Android.

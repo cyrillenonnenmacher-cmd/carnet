@@ -8,8 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Holocarnet">
 <meta name="theme-color" content="#080f17">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-destroyer-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=destroyer1">
+<script src="qr-reader.js"></script>
 <title>Holocarnet — ton journal de bord</title>
 <style>
 :root{
@@ -1331,35 +1332,18 @@ function loadJsQR(){
   if(!jsqrLoading)jsqrLoading=new Promise(function(ok,ko){var s=document.createElement("script");s.src="jsQR.js";s.onload=ok;s.onerror=function(){jsqrLoading=null;ko(new Error("Lecteur de QR indisponible"))};document.head.appendChild(s)});
   return jsqrLoading;
 }
-function decodeQR(file){
-  return loadJsQR().then(function(){return new Promise(function(ok,ko){
-    var url=URL.createObjectURL(file),img=new Image();
-    img.onload=function(){
-      var sizes=[1400,2400,900],res=null;
-      for(var i=0;i<sizes.length&&!res;i++){
-        var sc=Math.min(1,sizes[i]/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
-        var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(img,0,0,w,h);
-        res=window.jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});
-      }
-      URL.revokeObjectURL(url);
-      if(!res)return ko(new Error("Aucun QR code trouvé. Recadre la capture sur le QR et réessaie."));
-      var data;try{data=JSON.parse(res.data)}catch(e){return ko(new Error("Ce QR code n'est pas un QR Pronote."))}
-      if(!data||!data.jeton||!data.login||!data.url)return ko(new Error("Ce QR code n'est pas un QR Pronote."));
-      ok(data);
-    };
-    img.onerror=function(){URL.revokeObjectURL(url);ko(new Error("Image illisible."))};
-    img.src=url;
-  })});
+function decodeQR(file,onProgress){
+  return window.HolocarnetQR.decode(file,loadJsQR,onProgress);
 }
 function openLogin(){
   if(!SERVER.ok){
     openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Holocarnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
     return;
   }
-  var qr=null;
+  var qr=null,qrRead=0;
   openSheet(top("Connecter Pronote","Sans mot de passe, avec le QR code de l'appli Pronote")+
-    '<ol class="steps"><li>Ouvre Pronote dans Safari (via ton ENT) et connecte-toi.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
-    '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir la capture ou la photo<input type="file" accept="image/*" id="qrf"></label><div id="qrs"></div></div>'+
+    '<ol class="steps"><li>Ouvre Pronote dans Chrome sur Android, ou Safari sur iPhone (via ton ENT), et connecte-toi à ton compte élève.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
+    '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><div id="qrs"></div></div>'+
     '<div class="field"><label>2. Le code à 4 chiffres choisi dans Pronote</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="one-time-code"></div>'+
     (SERVER.codeRequired?'<div class="field"><label>3. Code d\'accès de ton serveur (celui mis dans Vercel)</label><input id="scode" value="'+esc(S.pro.code||"")+'" autocapitalize="off" autocorrect="off"></div>':"")+
     '<div class="err" id="lerr"></div><button class="btn" id="lgo" disabled>Se connecter</button>'+
@@ -1369,10 +1353,10 @@ function openLogin(){
   pin.addEventListener("input",ready);
   document.getElementById("qrf").addEventListener("change",function(e){
     var f=e.target.files&&e.target.files[0];if(!f)return;
-    var st=document.getElementById("qrs");st.innerHTML='<div class="note" style="margin:6px 4px">Lecture du QR…</div>';lerr.textContent="";
-    decodeQR(f).then(function(d){qr=d;var host="";try{host=new URL(d.url).host}catch(x){}
+    var reading=++qrRead;qr=null;ready();var st=document.getElementById("qrs");st.innerHTML='<div class="note" style="margin:6px 4px">Lecture du QR…</div>';lerr.textContent="";
+    decodeQR(f,function(step,total){if(reading===qrRead)st.textContent="Lecture locale du QR… "+step+" / "+total}).then(function(d){if(reading!==qrRead)return;qr=d;var host="";try{host=new URL(d.url).host}catch(x){}
       st.innerHTML='<div class="okmsg">✓ QR Pronote reconnu'+(host?" · "+esc(host):"")+'</div>';document.getElementById("qrlbl").firstChild.textContent="📷 Changer d'image";ready()})
-    .catch(function(err){qr=null;st.innerHTML="";lerr.textContent=err.message;ready()});
+    .catch(function(err){if(reading!==qrRead)return;qr=null;st.innerHTML="";lerr.textContent=err.message;ready()});
   });
   lgo.addEventListener("click",function(){
     if(lgo.disabled)return;
