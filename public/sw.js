@@ -1,20 +1,5 @@
-// Garde l'appli disponible hors ligne. Réseau d'abord, cache en secours.
-// Les appels /api ne passent jamais par le cache.
-const C = "holocarnet-shell-v4-crew-and-transparency";
-const SHELL = ["/", "/index.html", "/jsQR.js", "/manifest.webmanifest", "/icon-180.png", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/galaxy.css", "/crew.js", "/exchanges.js", "/flightdeck.js", "/chronicles.js", "/chronicles.css", "/foley.js", "/audio/page-1.mp3", "/audio/page-2.mp3", "/audio/page-3.mp3", "/galaxy/home.webp", "/galaxy/notes.webp", "/galaxy/edt.webp", "/galaxy/devoirs.webp", "/galaxy/viesco.webp", "/galaxy/droid.webp", "/galaxy/alien.webp", "/galaxy/pilot.webp"];
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("holocarnet-") && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request, cp)); } return r; })
-      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === "navigate" ? caches.match("/index.html") : Response.error())))
-  );
-});
-
+const CACHE='quartier-libre-shell-v1';
+const SHELL=['/','/index.html','/app.js','/core.js','/content.js','/style.css','/manifest.webmanifest',...['home','notes','edt','devoirs','viesco','sport','martin','morel','benali'].map(k=>'/assets/'+k+'.webp'),...['icon.svg','icon-180.png','icon-192.png','icon-512.png','page-1.mp3','page-2.mp3','page-3.mp3'].map(k=>'/assets/'+k)];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('quartier-libre-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const clone=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,clone)))}return r}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('/index.html'):Response.error()))))});

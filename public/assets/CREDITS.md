@@ -1,6 +1,6 @@
-# Optional datapad audio
+# Optional notebook audio
 
-The three short page variants are derived from Great Page that Turns #1 (sound 0362) by DenisChardonnet, distributed by BigSoundBank / LaSonothèque under CC0. Audio is disabled by default in Holocarnet.
+The three short page variants are derived from Great Page that Turns #1 (sound 0362) by DenisChardonnet, distributed by BigSoundBank / LaSonothèque under CC0. Audio is disabled by default in Quartier Libre.
 
 Source: https://bigsoundbank.com/great-page-that-turns-1-s0362.html
 Original recording: https://bigsoundbank.com/UPLOAD/mp3/0362.mp3

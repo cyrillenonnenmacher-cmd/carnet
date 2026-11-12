@@ -1,21 +1,16 @@
 {
-  "name": "holocarnet",
-  "version": "2.0.0",
+  "name": "quartier-libre",
+  "version": "1.0.0",
   "private": true,
-  "description": "Journal scolaire Star Wars avec Pronote, datapad et chroniques, installable sur Android.",
   "type": "module",
-  "license": "GPL-3.0-or-later",
   "scripts": {
-    "dev": "CARNET_MOCK=1 node dev/server.js",
-    "dev:real": "node dev/server.js",
-    "test": "CARNET_MOCK_FILE=${CARNET_MOCK_FILE:-/tmp/carnet-test.json} node dev/test.js && node dev/test-western.js && node dev/test-chronicles.js && node dev/test-foley.js && node dev/test-saloon.js && node dev/test-install.js && node dev/test-flightdeck.js",
-    "patch": "node dev/patch-pawnote.mjs"
+    "test": "node --test dev/*.test.js",
+    "dev": "node dev/server.js"
   },
-  "dependencies": {
-    "pawnote": "1.6.2",
-    "@literate.ink/utilities": "1.0.0-10641118381.1",
-    "html-entities": "^2.5.2",
-    "node-forge": "^1.3.1",
-    "pako": "^2.1.0"
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.12"
   }
 }

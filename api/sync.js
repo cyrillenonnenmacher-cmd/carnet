@@ -1,28 +1,3 @@
-// Actualisation : reconnexion avec le jeton enregistré sur le téléphone.
-// Pronote renvoie un NOUVEAU jeton à chaque connexion : l'appli doit le garder
-// et oublier l'ancien. Une seule connexion par actualisation.
-import { handle, getApi, bad, packAuth } from "../lib/http.js";
-import { collect } from "../lib/collect.js";
-
-export default handle(async (body) => {
-  const { auth, actions } = body;
-  if (!auth || typeof auth !== "object") throw bad("Pas de jeton : connecte-toi d'abord.");
-  for (const k of ["url", "username", "token", "deviceUUID"]) {
-    if (typeof auth[k] !== "string" || !auth[k]) throw bad("Jeton incomplet : reconnecte-toi avec un QR code.");
-  }
-  const api = await getApi();
-  const session = api.createSessionHandle();
-  const info = await api.loginToken(session, {
-    url: auth.url,
-    kind: auth.kind ?? 6,
-    username: auth.username,
-    token: auth.token,
-    deviceUUID: auth.deviceUUID,
-    navigatorIdentifier: auth.navigatorIdentifier || undefined,
-  });
-  const next = packAuth(info, auth.deviceUUID);
-  let data = null;
-  try { data = await collect(session, api, { actions: Array.isArray(actions) ? actions : [] }); }
-  catch (e) { data = { errors: [{ part: "tout", error: e?.name || "Error", message: String(e?.message || e).slice(0, 200) }] }; }
-  return { auth: next, data };
-});
+import {EDClient,EDError,collect,validDay} from '../lib/ecoledirecte.js';
+import {guard,bodyOf,readSession,writeSession,clearSession,reply} from '../lib/session.js';
+export default async function handler(req,res){if(!guard(req,res))return;let session,client;try{const b=bodyOf(req);session=readSession(req);if(!session?.account||session.pending)throw new EDError('Reconnecte-toi à ÉcoleDirecte.','reauth');if(!validDay(b.day))throw new EDError('Date invalide.','input');const actions=b.actions||[];if(!Array.isArray(actions)||actions.length>100||actions.some(a=>!/^\d{1,12}$/.test(String(a.id))||typeof a.done!=='boolean'))throw new EDError('Liste de devoirs invalide.','input');client=new EDClient(session.ed);const data=await collect(client,session.account,b.day,actions);session.ed=client.state;writeSession(res,session);reply(res,200,data)}catch(e){if(e.code==='reauth')clearSession(res);else if(session&&client){session.ed=client.state;writeSession(res,session)}reply(res,e.code==='reauth'?401:400,{error:e instanceof EDError?e.message:'Actualisation impossible.',code:e.code||'server'})}}

@@ -1,40 +1,30 @@
-# Holocarnet — Journal de bord
+# Quartier Libre
 
-Application scolaire installable sur téléphone, dérivée de Carnet. Univers Star Wars avec cinq décors photographiques, trois personnages originaux, 150 répliques, 42 conversations entre les trois compagnons et douze chapitres du « Signal de Jedha ».
+Application scolaire personnelle en français, installable sur Android et iPhone. Univers militaire français contemporain, personnages fictifs et images originales. Projet indépendant de Holocarnet et du carnet western.
 
-## Utilisation
+## Fonctionnalités
 
-- Ouvrir le lien de l’application dans Chrome sur Android, puis utiliser **Installer** ou le menu du navigateur → **Installer l’application / Ajouter à l’écran d’accueil**. Samsung Internet et Safari disposent d’instructions dans l’application.
-- Connecter son propre compte Pronote depuis Réglages, avec un nouveau QR code et son code à quatre chiffres. Les données d’exemple sont clairement marquées en mode démo.
-- Le datapad s’ouvre sur la date du jour. Changer de jour déclenche une dissolution holographique de 440 ms ; l’option système de réduction des animations est respectée. Les devoirs terminés disparaissent de la page et restent synchronisés avec Pronote.
-- Les chapitres sont accessibles manuellement dans les archives de l’équipage. Les résultats peuvent avancer le déblocage ; chaque chapitre reste accessible plus tard sans condition de note.
-- Le bouton de partage ne transmet que l’URL racine, sans données ni jeton Pronote. Le stockage local et le cache ont leur propre identité Holocarnet. Aucun compte de l’application western n’est copié.
+- Accueil compact : prochain cours, devoirs prioritaires, nouvelles notes et état de synchronisation.
+- Notes et moyennes publiées par l’établissement, emploi du temps, carnet quotidien avec balayage, devoirs terminés masqués et annulation, vie scolaire.
+- Trois compagnons : Jeanne Martin, Laurent Morel et Lucas Benali. Répliques, conversations et neuf scènes accessibles volontairement, débloquées par le temps ou l’activité scolaire.
+- Défi physique configurable : pompes, tractions facultatives, variantes, jours de renforcement, marche facultative, compteurs, minuteur et historique. Aucune progression automatique ni pénalité pour une journée passée.
+- Transparence réglable, ambiances par rubrique et trois froissements facultatifs de moins d’une seconde. Navigation silencieuse.
+- Mode démonstration explicite, installation PWA et consultation hors ligne des données déjà enregistrées.
 
-## Décors
+## ÉcoleDirecte
 
-Un seul fond par onglet : portrait centré, proportions conservées, sans agrandissement pour remplir l’écran. Un dégradé sombre protège la lecture et raccorde le décor au fond de page. Les grandes images répétées entre le titre et les données ont été retirées ; les notes, cours et devoirs arrivent directement sous leur en-tête.
+Le connecteur vise les **comptes élèves**. Il gère le bootstrap GTK, les questions de sécurité, le code TOTP, la sélection du compte, la rotation des jetons, les chargements partiels et l’envoi des devoirs cochés. Les comptes parents et enseignants ne sont pas pris en charge.
 
-Dans Réglages → Personnaliser, le curseur **Transparence des panneaux** (0 à 85 %) agit immédiatement sur leur fond, avec aperçu. Les textes restent opaques. La préférence est enregistrée sur l’appareil.
+Il s’appuie sur l’interface privée et non garantie d’ÉcoleDirecte. Références techniques : [documentation communautaire](https://github.com/EduWireApps/ecoledirecte-api-docs) et [implémentation EcoleDirecteMCP](https://github.com/jeromeboivin/EcoleDirecteMCP). Version par défaut `4.101.4`, surcharge possible avec `ED_API_VERSION`.
 
-## Vie à bord et accueil
+**Limite de validation :** le protocole et les interactions sont testés avec des réponses simulées. Aucun compte réel ÉcoleDirecte n’a été utilisé. La première connexion et les données de l’établissement doivent être vérifiées sur le téléphone du destinataire. Les pièces jointes sont signalées ; leur consultation passe par ÉcoleDirecte.
 
-- L’essentiel apparaît avant les décors : prochain cours, devoirs prioritaires (retards compris), notes non encore consultées.
-- Glissement horizontal dans le datapad, boutons de jour et raccourci vers le prochain jour contenant des devoirs inachevés. Le défilement vertical et les cases à cocher restent indépendants.
-- Statut global : heure des dernières données, hors ligne, chargement partiel, reconnexion ou modifications en attente.
-- 42 conversations (189 répliques) : vie quotidienne, réactions aux résultats et aux chapitres déjà lus. Lecture volontaire, échange stable pendant la lecture, archives des conversations lues. Les scènes ne surgissent plus automatiquement. Passer une scène ne la marque pas comme lue.
+Le mot de passe n’est jamais enregistré. Les jetons sont scellés AES-256-GCM dans des cookies HttpOnly, Secure et SameSite=Strict. Les routes API refusent les requêtes d’une autre origine. Les données scolaires et préférences restent dans le stockage local de l’appareil ; les réponses API ne sont pas mises en cache par le service worker. La déconnexion retire les données scolaires locales et ferme la session, éventuellement au retour du réseau.
 
 ## Développement et déploiement
 
-Branche dédiée : `feat/holocarnet-star-wars`. Projet Vercel distinct : `holocarnet-alliance`. Ne pas déployer cette branche dans le projet western.
+Node.js 22 ou supérieur. `npm ci`, `npm test`, puis `npm run dev`. Le serveur local crée une clé éphémère pour le développement. Sur Vercel, servir `public` et les fonctions `api/*.js` ; définir `SESSION_SECRET` avec 32 octets aléatoires encodés en hexadécimal. Ne jamais committer cette valeur.
 
-Le backend existant utilise Pawnote 1.6.2 avec les corrections Pronote 2026 de `dev/patch-pawnote.mjs`. `lib/pawnote-2026.mjs` est conservé depuis la base validée. Les fonctions `/api/login` et `/api/sync` ne mettent pas les réponses en cache.
+`npm test` couvre la session chiffrée, les contrôles d’origine, le protocole simulé, les chargements partiels, la synchronisation et l’annulation concurrente des devoirs, les défis, le récit et les interactions des six onglets dans un DOM simulé. Ce contrôle ne remplace pas un essai visuel et tactile sur téléphone ; l’aperçu navigateur de l’environnement de développement était indisponible.
 
-`npm run dev` démarre le faux Pronote local. `npm test` vérifie collecte, dialogues, lore, datapad, audio, intro et installation. Dans un environnement sans `/tmp`, exécuter `dev/test.js` avec `CARNET_MOCK_FILE` défini sur un fichier temporaire accessible, puis les autres suites Node.
-
-## Vérification
-
-Les tests ne remplacent pas une connexion au compte Pronote du destinataire ni une installation réelle sur son modèle de téléphone. La disponibilité du bouton d’installation dépend du navigateur ; les instructions manuelles restent accessibles.
-
-URL publique : https://holocarnet-alliance.vercel.app/ — aucun compte Vercel nécessaire. Les protections des déploiements de prévisualisation sont conservées.
-
-Documentation : https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt et https://support.google.com/chrome/answer/9658361
+Les sons et leur provenance sont décrits dans [CREDITS.md](public/assets/CREDITS.md).
