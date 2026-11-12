@@ -6,7 +6,7 @@ Application scolaire personnelle en français, installable sur Android et iPhone
 
 - Accueil compact : prochain cours, devoirs prioritaires, nouvelles notes et état de synchronisation.
 - Notes et moyennes publiées par l’établissement, emploi du temps, carnet quotidien avec balayage, devoirs terminés masqués et annulation, vie scolaire.
-- Trois compagnons : Jeanne Martin, Laurent Morel et Lucas Benali. Répliques, conversations et neuf scènes accessibles volontairement, débloquées par le temps ou l’activité scolaire.
+- Détachement Atlas : Jeanne « Vega » Martin, Laurent « Roc » Morel et Lucas « Écho » Benali, avec trois portraits en équipement d’opérations spéciales, 60 répliques et 15 échanges. Neuf scènes racontent une mission nocturne sous trois points de vue ; elles restent accessibles volontairement, débloquées par le temps ou l’activité scolaire. Le renouvellement du récit conserve les données scolaires, les objectifs sportifs et les dates de progression.
 - Défi physique configurable : pompes, tractions facultatives, variantes, jours de renforcement, marche facultative, compteurs, minuteur et historique. Aucune progression automatique ni pénalité pour une journée passée.
 - Transparence réglable et six ambiances d’entraînement et d’opérations spéciales : camp au coucher du soleil, hélicoptère, piste aérienne, salle de briefing, appui blindé et commandos marins. Le dossier de devoirs reprend une préparation de mission avec voyants animés, bips discrets désactivables et froissements facultatifs. Navigation entre onglets silencieuse.
 - Mode démonstration explicite, installation PWA et consultation hors ligne des données déjà enregistrées.
