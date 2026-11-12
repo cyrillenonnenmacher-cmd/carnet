@@ -8,7 +8,7 @@ Application scolaire personnelle en français, installable sur Android et iPhone
 - Notes et moyennes publiées par l’établissement, emploi du temps, carnet quotidien avec balayage, devoirs terminés masqués et annulation, vie scolaire.
 - Trois compagnons : Jeanne Martin, Laurent Morel et Lucas Benali. Répliques, conversations et neuf scènes accessibles volontairement, débloquées par le temps ou l’activité scolaire.
 - Défi physique configurable : pompes, tractions facultatives, variantes, jours de renforcement, marche facultative, compteurs, minuteur et historique. Aucune progression automatique ni pénalité pour une journée passée.
-- Transparence réglable, ambiances par rubrique et trois froissements facultatifs de moins d’une seconde. Navigation silencieuse.
+- Transparence réglable et six ambiances d’entraînement et d’opérations spéciales : camp au coucher du soleil, hélicoptère, piste aérienne, salle de briefing, appui blindé et commandos marins. Le dossier de devoirs reprend une préparation de mission avec voyants animés, bips discrets désactivables et froissements facultatifs. Navigation entre onglets silencieuse.
 - Mode démonstration explicite, installation PWA et consultation hors ligne des données déjà enregistrées.
 
 ## ÉcoleDirecte
