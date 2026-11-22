@@ -27,6 +27,8 @@ app.S.mode='ed';app.S.account={id:1,name:'Compte de test'};app.S.data={};app.S.d
 console.log('✓ Six rendered tabs, navigation, homework complete/undo, live transparency persistence, crew selection, optional story completion, exercise counters, briefing sound controls, intro/settings persistence and lazy homework request');
 
 // Correcting credentials must change the next payload, without writing secrets to storage.
+// Older mobile browsers have AbortController without AbortSignal.timeout.
+context.AbortSignal={};context.AbortController=AbortController;
 const loginCalls=[];context.fetch=async(path,init)=>{loginCalls.push(JSON.parse(init.body));return {ok:false,status:400,json:async()=>({error:'Accès refusé',code:'505'})}};
 app.loginModal();let form=document.querySelector('#login-form');form.querySelector('[name=username]').value='student';form.querySelector('[name=password]').value='wrong-first';
 await app.loginSubmit(form);form.querySelector('[name=password]').value='corrected-second';await app.loginSubmit(form);
