@@ -1332,18 +1332,18 @@ function loadJsQR(){
   if(!jsqrLoading)jsqrLoading=new Promise(function(ok,ko){var s=document.createElement("script");s.src="jsQR.js";s.onload=ok;s.onerror=function(){jsqrLoading=null;ko(new Error("Lecteur de QR indisponible"))};document.head.appendChild(s)});
   return jsqrLoading;
 }
-function decodeQR(file,onProgress){
-  return window.HolocarnetQR.decode(file,loadJsQR,onProgress);
+function decodeQR(file,onProgress,point,isCurrent){
+  return window.HolocarnetQR.decode(file,loadJsQR,onProgress,point,isCurrent);
 }
 function openLogin(){
   if(!SERVER.ok){
     openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Holocarnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
     return;
   }
-  var qr=null,qrRead=0;
+  var qr=null,qrRead=0,selectedFile=null;
   openSheet(top("Connecter Pronote","Sans mot de passe, avec le QR code de l'appli Pronote")+
     '<ol class="steps"><li>Ouvre Pronote dans Chrome sur Android, ou Safari sur iPhone (via ton ENT), et connecte-toi à ton compte élève.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
-    '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><div id="qrs"></div></div>'+
+    '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><label class="filebtn">Photographier un QR affiché sur un autre écran<input type="file" accept="image/*" capture="environment" id="qrcamera"></label><div id="qrs" role="status"></div><div id="qr-zoom" hidden><p class="note">Touche le centre du carré pour le lire en gros plan.</p><button type="button" id="qr-focus" aria-label="Agrandir la zone du QR" style="display:block;border:0;background:transparent;padding:0;margin:auto;max-width:100%"><img alt="Capture sélectionnée" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto"></button></div></div>'+
     '<div class="field"><label>2. Le code à 4 chiffres choisi dans Pronote</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="one-time-code"></div>'+
     (SERVER.codeRequired?'<div class="field"><label>3. Code d\'accès de ton serveur (celui mis dans Vercel)</label><input id="scode" value="'+esc(S.pro.code||"")+'" autocapitalize="off" autocorrect="off"></div>':"")+
     '<div class="err" id="lerr"></div><button class="btn" id="lgo" disabled>Se connecter</button>'+
@@ -1351,12 +1351,44 @@ function openLogin(){
   var lgo=document.getElementById("lgo"),lerr=document.getElementById("lerr"),pin=document.getElementById("pin");
   function ready(){lgo.disabled=!(qr&&/^\d{4}$/.test(pin.value))}
   pin.addEventListener("input",ready);
-  document.getElementById("qrf").addEventListener("change",function(e){
+  var status=document.getElementById("qrs"),zoom=document.getElementById("qr-zoom");
+  var focus=document.getElementById("qr-focus"),preview=focus.querySelector("img");
+  function readFile(point){
+    var reading=++qrRead;qr=null;ready();lerr.textContent="";
+    var current=function(){return reading===qrRead&&sheet.contains(lgo)&&sheet.classList.contains("on")};
+    status.textContent="Lecture locale du QR…";
+    decodeQR(selectedFile,function(step,total){
+      if(current())status.textContent="Lecture locale du QR… "+step+" / "+total;
+    },point,current).then(function(d){
+      if(reading!==qrRead||!current())return;
+      qr=d;zoom.hidden=true;preview.removeAttribute("src");
+      status.textContent="✓ QR PRONOTE reconnu · "+new URL(d.url).host;
+      ready();
+    }).catch(function(err){
+      if(!current())return;
+      status.textContent="";lerr.textContent=err.message;
+      if(selectedFile.size<=25*1024*1024&&!preview.hasAttribute("src")){
+        var url=URL.createObjectURL(selectedFile),img=preview.cloneNode(false);
+        img.onload=function(){
+          URL.revokeObjectURL(url);
+          if(!current())return;
+          focus.replaceChild(img,preview);preview=img;zoom.hidden=false;
+        };
+        img.onerror=function(){URL.revokeObjectURL(url)};img.src=url;
+      }
+    });
+  }
+  function chooseFile(e){
     var f=e.target.files&&e.target.files[0];if(!f)return;
-    var reading=++qrRead;qr=null;ready();var st=document.getElementById("qrs");st.innerHTML='<div class="note" style="margin:6px 4px">Lecture du QR…</div>';lerr.textContent="";
-    decodeQR(f,function(step,total){if(reading===qrRead)st.textContent="Lecture locale du QR… "+step+" / "+total}).then(function(d){if(reading!==qrRead)return;qr=d;var host="";try{host=new URL(d.url).host}catch(x){}
-      st.innerHTML='<div class="okmsg">✓ QR Pronote reconnu'+(host?" · "+esc(host):"")+'</div>';document.getElementById("qrlbl").firstChild.textContent="📷 Changer d'image";ready()})
-    .catch(function(err){if(reading!==qrRead)return;qr=null;st.innerHTML="";lerr.textContent=err.message;ready()});
+    e.target.value="";selectedFile=f;zoom.hidden=true;preview.removeAttribute("src");readFile(null);
+  }
+  document.getElementById("qrf").addEventListener("change",chooseFile);
+  document.getElementById("qrcamera").addEventListener("change",chooseFile);
+  focus.addEventListener("click",function(e){
+    if(!selectedFile)return;
+    var rect=preview.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    readFile(e.detail===0?{x:.5,y:.5}:{x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height});
   });
   lgo.addEventListener("click",function(){
     if(lgo.disabled)return;
@@ -1382,9 +1414,10 @@ function openInstall(){
     '<div class="card"><b>'+(installed?'Déjà installé sur cet appareil':'Sur Android')+'</b><p class="note">Dans Chrome : menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil. Sur Samsung Internet : menu ☰ → Ajouter la page à → Écran d’accueil.</p>'+
     (installPrompt&&!installed?'<button class="btn" id="install-native">Installer l’application</button>':'')+'</div>'+
     '<div class="card"><b>Sur iPhone</b><p class="note">Safari → Partager → Sur l’écran d’accueil.</p></div>'+
-    '<div class="card"><b>Partager avec un ami</b><p class="note">Le lien ouvre une application vierge. Tes notes et ta connexion Pronote ne sont jamais incluses dans le partage.</p><button class="btn ghost" id="share-app">Partager le lien</button><p class="note" id="share-result"></p></div>'+
+    '<div class="card"><b>Partager avec un ami</b><p class="note">Le lien ouvre une application vierge. Tes notes et ta connexion Pronote ne sont jamais incluses dans le partage.</p><a class="text-button" id="direct-app-link"></a><button class="btn ghost" id="share-app">Partager le lien</button><p class="note" id="share-result"></p></div>'+
     '<p class="note">Après installation, connecte ton propre compte Pronote dans Réglages. Le mode démo contient uniquement des exemples.</p>');
   var native=document.getElementById("install-native");if(native)native.onclick=function(){var prompt=installPrompt;installPrompt=null;if(prompt)prompt.prompt().catch(function(){toast("Utilise le menu de ton navigateur pour installer")})};
+  var direct=document.getElementById("direct-app-link");direct.href=location.origin+"/";direct.textContent=direct.href;
   document.getElementById("share-app").onclick=function(){var url=location.origin+"/";
     if(navigator.share){navigator.share({title:"Holocarnet",text:"Ton journal de bord scolaire dans l’univers Star Wars",url:url}).catch(function(){});return}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast("Lien copié")}).catch(function(){document.getElementById("share-result").textContent=url})}

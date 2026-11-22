@@ -39,6 +39,14 @@ assert.equal(revoked,attempts.length);
 source={w:720,h:1600,x:-1000,y:-1000,scale:1};
 await assert.rejects(reader.decode({size:1000},async()=>{}),/recadre/);
 assert.equal(revoked,attempts.length+1);
+// An off-centre QR in a large desktop screenshot retains its original pixels on tap.
+source={w:5000,h:3000,x:4380,y:2250,scale:2};
+frames=[];
+const target={x:(source.x+fixture.matrix.length)/source.w,y:(source.y+fixture.matrix.length)/source.h};
+const focused=await reader.decode({size:2048},async()=>{},null,target);
+assert.equal(JSON.stringify(focused),fixture.payload);
+assert.ok(frames.every(([w,h])=>w<=800&&h<=800));
+await assert.rejects(reader.decode({size:2048},async()=>{},null,target,()=>false),/annulée/);
 await assert.rejects(reader.decode({size:30*1024*1024},async()=>{}),/volumineuse/);
 const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 assert.match(html,/Chrome sur Android/);assert.match(html,/qr=null;ready\(\)/);assert.match(html,/reading!==qrRead/);
