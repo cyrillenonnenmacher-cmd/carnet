@@ -1,0 +1,37 @@
+name: Pilote Holocarnet Paris
+on:
+  push:
+    branches: [pilot/holocarnet-scaleway]
+permissions:
+  contents: read
+jobs:
+  pilote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && node dev/test-pilot.mjs
+      - name: Construire et tester le conteneur de démonstration
+        run: |
+          docker build --platform linux/amd64 -t holocarnet-pilote .
+          docker run -d --name essai -p 127.0.0.1:8080:8080 holocarnet-pilote
+          trap 'docker rm -f essai >/dev/null' EXIT
+          curl --fail --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/ping
+          node dev/test-pilot.mjs http://127.0.0.1:8080
+      - name: Envoyer l’image au registre privé configuré
+        if: vars.SCW_REGISTRY_NAMESPACE != ''
+        env:
+          REGISTRY_NAMESPACE: ${{ vars.SCW_REGISTRY_NAMESPACE }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_REGISTRY_SECRET }}
+        run: |
+          [[ "$REGISTRY_NAMESPACE" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          test -n "$SCW_SECRET_KEY"
+          printf '%s' "$SCW_SECRET_KEY" | docker login rg.fr-par.scw.cloud --username nologin --password-stdin
+          trap 'docker logout rg.fr-par.scw.cloud >/dev/null' EXIT
+          image="rg.fr-par.scw.cloud/$REGISTRY_NAMESPACE/holocarnet:$GITHUB_SHA"
+          docker tag holocarnet-pilote "$image"
+          docker push "$image"
+          echo "Image du pilote : \`$image\`" >> "$GITHUB_STEP_SUMMARY"

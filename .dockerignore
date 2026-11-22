@@ -1,0 +1,13 @@
+*
+!package.json
+!package-lock.json
+!public/
+!public/**
+!api/
+!api/**
+!lib/
+!lib/**
+!dev/
+dev/*
+!dev/patch-pawnote.mjs
+!server.mjs

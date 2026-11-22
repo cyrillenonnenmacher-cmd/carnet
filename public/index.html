@@ -1316,7 +1316,7 @@ function checkServer(){
   if(!/^https?:$/.test(location.protocol))return Promise.resolve();
   var ctl=window.AbortController?new AbortController():null;var tm=setTimeout(function(){if(ctl)ctl.abort()},6000);
   return fetch("/api/ping",{headers:{"X-Carnet-Code":S.pro.code||""},signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}).then(function(j){
-    clearTimeout(tm);SERVER={checked:true,ok:!!(j&&j.app==="carnet"),codeRequired:!!j.codeRequired,codeOk:!!j.codeOk};
+    clearTimeout(tm);SERVER={checked:true,ok:!!(j&&j.app==="carnet"),codeRequired:!!j.codeRequired,codeOk:!!j.codeOk,demoOnly:!!j.demoOnly};
   }).catch(function(){clearTimeout(tm);SERVER={checked:true,ok:false,codeRequired:false,codeOk:true}});
 }
 function callApi(path,body){
@@ -1336,8 +1336,12 @@ function decodeQR(file,onProgress,point,isCurrent){
   return window.HolocarnetQR.decode(file,loadJsQR,onProgress,point,isCurrent);
 }
 function openLogin(){
+  if(SERVER.demoOnly){
+    openSheet(top("Essai Holocarnet")+'<div class="card"><b>Bienvenue à bord.</b><p class="note">Les cours, les notes et les devoirs de cet essai sont fictifs. Tu peux explorer les cinq rubriques depuis l’accueil.</p></div>');
+    return;
+  }
   if(!SERVER.ok){
-    openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Holocarnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
+    openSheet(top("Connecter Pronote")+'<div class="card"><b>Connexion au serveur</b><div class="note" style="margin-top:6px">Le serveur de connexion est indisponible. Ouvre le lien personnel de ton agenda, puis réessaie.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
     return;
   }
   var qr=null,qrRead=0,selectedFile=null;
@@ -1345,7 +1349,7 @@ function openLogin(){
     '<ol class="steps"><li>Ouvre Pronote dans Chrome sur Android, ou Safari sur iPhone (via ton ENT), et connecte-toi à ton compte élève.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
     '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><label class="filebtn">Photographier un QR affiché sur un autre écran<input type="file" accept="image/*" capture="environment" id="qrcamera"></label><div id="qrs" role="status"></div><div id="qr-zoom" hidden><p class="note">Touche le centre du carré pour le lire en gros plan.</p><button type="button" id="qr-focus" aria-label="Agrandir la zone du QR" style="display:block;border:0;background:transparent;padding:0;margin:auto;max-width:100%"><img alt="Capture sélectionnée" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto"></button></div></div>'+
     '<div class="field"><label>2. Le code à 4 chiffres choisi dans Pronote</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="one-time-code"></div>'+
-    (SERVER.codeRequired?'<div class="field"><label>3. Code d\'accès de ton serveur (celui mis dans Vercel)</label><input id="scode" value="'+esc(S.pro.code||"")+'" autocapitalize="off" autocorrect="off"></div>':"")+
+    (SERVER.codeRequired?'<div class="field"><label>3. Code d\'accès de ton serveur</label><input id="scode" value="'+esc(S.pro.code||"")+'" autocapitalize="off" autocorrect="off"></div>':"")+
     '<div class="err" id="lerr"></div><button class="btn" id="lgo" disabled>Se connecter</button>'+
     '<div class="note" style="margin:12px 4px 0">Ton mot de passe n\'est jamais demandé. Pronote donne un jeton, gardé uniquement sur ce téléphone. Ton serveur ne stocke rien.</div>');
   var lgo=document.getElementById("lgo"),lerr=document.getElementById("lerr"),pin=document.getElementById("pin");
