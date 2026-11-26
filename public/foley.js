@@ -14,9 +14,15 @@
       if(typeof fetch!=="function")return;
       Object.keys(files).forEach(function(key){if(!raw[key])raw[key]=fetch(files[key]).then(function(r){if(!r.ok)throw Error("audio unavailable");return r.arrayBuffer()}).catch(function(){delete raw[key];return null})});
     }
-    if(enabled())preload();
     function buffer(key){
-      if(!decoded[key])decoded[key]=Promise.resolve(raw[key]).then(function(bytes){return bytes?ctx.decodeAudioData(bytes.slice(0)):null}).then(function(b){if(!b)delete decoded[key];return b}).catch(function(){delete decoded[key];return null});
+      if(!decoded[key])decoded[key]=Promise.resolve(raw[key]).then(function(bytes){
+        if(!bytes)return null;
+        // Older WebKit exposes only the callback form.
+        return new Promise(function(resolve,reject){
+          var result=ctx.decodeAudioData(bytes.slice(0),resolve,reject);
+          if(result&&result.then)result.then(resolve,reject);
+        });
+      }).then(function(b){if(!b)delete decoded[key];return b}).catch(function(){delete decoded[key];return null});
       return decoded[key];
     }
     function unlock(){
@@ -28,9 +34,8 @@
           var compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-20;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.015;compressor.release.value=.18;
           master.connect(filter);filter.connect(compressor);compressor.connect(ctx.destination);
         }
-        activated=true;preload();ready=ctx.state==="suspended"?ctx.resume():Promise.resolve();
+        activated=true;preload();ready=ctx.state==="suspended"||ctx.state==="interrupted"?ctx.resume():Promise.resolve();
         if(ready&&ready.catch)ready.catch(function(){});
-        Object.keys(files).forEach(buffer);
       }catch(e){return null}return ctx;
     }
     function stop(group){

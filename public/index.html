@@ -532,7 +532,7 @@ function hueShift(h,deg){var c=h2r(h).map(function(v){return v/255}),mx=Math.max
 function bgGet(){if(bgCache===undefined){try{bgCache=localStorage.getItem(BG_KEY)||null}catch(e){bgCache=null}}return bgCache}
 function applyTheme(){
   var t=S.theme||{},west=t.pack==="western",mode=west?"dark":(t.mode||"dark"),acc=west?"#d4913f":(t.acc||DEF_ACC),light=mode==="light";
-  document.body.classList.toggle("western",west);if(west)dustStart();else dustStop();
+  document.body.classList.toggle("western",west);updateDust();
   document.body.classList.toggle("light",light);document.body.classList.toggle("black",mode==="black");
   var acc2=west?"#a8452a":acc.toLowerCase()===DEF_ACC?"#ff7bc4":acc.toLowerCase()==="#ffffff"?"#c9c9d6":hueShift(acc,35);
   var st=document.documentElement.style;
@@ -646,20 +646,38 @@ function actx(){return foley.unlock()}
 function sfx(kind,force,group){foley.play(kind,group)}
 
 /* --- poussière qui vole --- */
-var dustRAF=null;
-function dustStart(){
-  var cv=document.getElementById("dust");if(!cv||dustRAF)return;
-  try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
-  var x=cv.getContext("2d"),P=[],dpr=Math.min(2,window.devicePixelRatio||1);
-  function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}size();window.addEventListener("resize",size);
+var dustRAF=null,dustCanvas=null;
+var quietDust=window.matchMedia&&window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)");
+function dustStop(){
+  if(dustRAF!==null)cancelAnimationFrame(dustRAF);
+  dustRAF=null;
+  if(dustCanvas){dustCanvas.width=dustCanvas.height=0;dustCanvas=null}
+}
+function updateDust(){
+  if(!isWest()||document.hidden||(quietDust&&quietDust.matches)||!window.requestAnimationFrame){dustStop();return}
+  var cv=document.getElementById("dust");
+  if(!cv)return;
+  if(cv.width!==innerWidth)cv.width=innerWidth;
+  if(cv.height!==innerHeight)cv.height=innerHeight;
+  if(dustRAF!==null)return;
+  var x=cv.getContext("2d"),P=[];
+  if(!x){cv.width=cv.height=0;return}
+  dustCanvas=cv;
   for(var i=0;i<24;i++)P.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.7,v:.00012+Math.random()*.00035,a:.12+Math.random()*.3,w:Math.random()*6});
   (function f(){
     if(!document.hidden){x.clearRect(0,0,cv.width,cv.height);
       P.forEach(function(p){p.x+=p.v;p.w+=.012;p.y+=Math.sin(p.w)*.00035;if(p.x>1.05){p.x=-.05;p.y=Math.random()}
-        x.fillStyle="rgba(240,200,140,"+p.a+")";x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r*dpr,0,6.283);x.fill()})}
+        x.fillStyle="rgba(240,200,140,"+p.a+")";x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r,0,6.283);x.fill()})}
     dustRAF=requestAnimationFrame(f)})();
 }
-function dustStop(){if(dustRAF)cancelAnimationFrame(dustRAF);dustRAF=null;var cv=document.getElementById("dust");if(cv&&cv.getContext)cv.getContext("2d").clearRect(0,0,cv.width,cv.height)}
+window.addEventListener("resize",updateDust);
+window.addEventListener("pagehide",dustStop);
+window.addEventListener("pageshow",updateDust);
+document.addEventListener("visibilitychange",updateDust);
+if(quietDust){
+  if(quietDust.addEventListener)quietDust.addEventListener("change",updateDust);
+  else if(quietDust.addListener)quietDust.addListener(updateDust)
+}
 
 /* --- accueil Far West --- */
 function sayHtml(t){return '<div class="say"><div class="avatar">'+outlaw()+'</div><div class="bubble"><b class="who">'+esc(W().name)+'</b>'+esc(t)+'</div></div>'}
@@ -1033,6 +1051,7 @@ function renderHeader(){
   var rb=document.getElementById("refresh");rb.style.display=M.pro||S.pro.needReauth?"flex":"none";rb.className="icbtn"+(syncing?" spin":"");
 }
 function renderHome(){
+  if(cur!=="accueil")return;
   renderHeader();
   var t=today0(),p=S.period;
   var ban="";
@@ -1345,13 +1364,22 @@ function decodeQR(file){
   return loadJsQR().then(function(){return new Promise(function(ok,ko){
     var url=URL.createObjectURL(file),img=new Image();
     img.onload=function(){
-      var sizes=[1400,2400,900],res=null;
-      for(var i=0;i<sizes.length&&!res;i++){
-        var sc=Math.min(1,sizes[i]/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
-        var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(img,0,0,w,h);
-        res=window.jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});
-      }
-      URL.revokeObjectURL(url);
+      var sizes=[1400,2400,900],res=null,c=document.createElement("canvas");
+      var width=img.naturalWidth,height=img.naturalHeight;
+      try{
+        var x=c.getContext("2d");
+        if(!x||!width||!height)throw new Error();
+        var previousScale=0;
+        for(var i=0;i<sizes.length&&!res;i++){
+          var scale=Math.min(1,sizes[i]/Math.max(width,height),Math.sqrt(1600000/(width*height)));
+          if(scale===previousScale)continue;
+          previousScale=scale;
+          c.width=Math.max(1,Math.floor(width*scale));c.height=Math.max(1,Math.floor(height*scale));
+          x.drawImage(img,0,0,c.width,c.height);
+          res=window.jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"attemptBoth"});
+        }
+      }catch(e){return ko(new Error("Lecture de l’image impossible. Recadre la capture sur le QR et réessaie."))}
+      finally{c.width=c.height=0;URL.revokeObjectURL(url)}
       if(!res)return ko(new Error("Aucun QR code trouvé. Recadre la capture sur le QR et réessaie."));
       var data;try{data=JSON.parse(res.data)}catch(e){return ko(new Error("Ce QR code n'est pas un QR Pronote."))}
       if(!data||!data.jeton||!data.login||!data.url)return ko(new Error("Ce QR code n'est pas un QR Pronote."));
@@ -1366,7 +1394,7 @@ function openLogin(){
     openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Carnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
     return;
   }
-  var qr=null;
+  var qr=null,qrSelection=0;
   openSheet(top("Connecter Pronote","Sans mot de passe, avec le QR code de l'appli Pronote")+
     '<ol class="steps"><li>Ouvre Pronote dans Safari (via ton ENT) et connecte-toi.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
     '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir la capture ou la photo<input type="file" accept="image/*" id="qrf"></label><div id="qrs"></div></div>'+
@@ -1378,11 +1406,12 @@ function openLogin(){
   function ready(){lgo.disabled=!(qr&&/^\d{4}$/.test(pin.value))}
   pin.addEventListener("input",ready);
   document.getElementById("qrf").addEventListener("change",function(e){
-    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var selection=++qrSelection,f=e.target.files&&e.target.files[0];
+    qr=null;ready();if(!f)return;
     var st=document.getElementById("qrs");st.innerHTML='<div class="note" style="margin:6px 4px">Lecture du QR…</div>';lerr.textContent="";
-    decodeQR(f).then(function(d){qr=d;var host="";try{host=new URL(d.url).host}catch(x){}
+    decodeQR(f).then(function(d){if(selection!==qrSelection||!document.body.contains(st))return;qr=d;var host="";try{host=new URL(d.url).host}catch(x){}
       st.innerHTML='<div class="okmsg">✓ QR Pronote reconnu'+(host?" · "+esc(host):"")+'</div>';document.getElementById("qrlbl").firstChild.textContent="📷 Changer d'image";ready()})
-    .catch(function(err){qr=null;st.innerHTML="";lerr.textContent=err.message;ready()});
+    .catch(function(err){if(selection!==qrSelection)return;st.innerHTML="";lerr.textContent=err.message;ready()});
   });
   lgo.addEventListener("click",function(){
     if(lgo.disabled)return;
@@ -1450,16 +1479,22 @@ function openSettings(){
 
 /* ================= navigation ================= */
 var TABS=["accueil","notes","edt","devoirs","viesco"],cur="accueil";
+var views={accueil:renderHome,notes:renderNotes,edt:renderEdt,devoirs:renderHw,viesco:renderVieSco};
+var eventsTimer=null;
+function scheduleEvents(){
+  clearTimeout(eventsTimer);
+  if(isWest())eventsTimer=setTimeout(checkEvents,0);
+}
 function show(tab){
   if(TABS.indexOf(tab)<0)tab="accueil";var before=cur;cur=tab;
-  setScene(tab);if(tab==="devoirs"&&before!==tab){journalOpen=false;journalDay=iso(today0());renderHw()}
-  if(tab==="viesco")renderVieSco();
+  setScene(tab);if(tab==="devoirs"&&before!==tab){journalOpen=false;journalDay=iso(today0())}
+  views[tab]();
   TABS.forEach(function(t){document.getElementById("v-"+t).className="view"+(t===tab?" on":"")});
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.className=b.getAttribute("data-tab")===tab?"on":""});
   window.scrollTo(0,0);
   try{if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}catch(e){}
 }
-function renderAll(){buildModel();setScene(cur||"accueil");renderHome();renderNotes();renderEdt();renderHw();renderVieSco();if(isWest())setTimeout(checkEvents,0)}
+function renderAll(){buildModel();setScene(cur);views[cur]();scheduleEvents()}
 
 function toggleHw(id){
   if(M.pro){var h=M.homework.find(function(x){return x.id===id});if(!h)return;
@@ -1499,7 +1534,7 @@ document.addEventListener("click",function(e){
   if(!el)return;
   var a;
   if((a=el.getAttribute("data-day"))&&!el.closest(".week")){edtDay=parseISO(a)}
-  if((a=el.getAttribute("data-tab"))){if(el.closest(".sheet"))closeSheet();if(a==="edt")renderEdt();show(a);return}
+  if((a=el.getAttribute("data-tab"))){if(el.closest(".sheet"))closeSheet();show(a);return}
   if((a=el.getAttribute("data-period"))!==null){S.period=a;save();renderAll();return}
   if((a=el.getAttribute("data-sort"))){S.sort=a;save();renderNotes();return}
   if((a=el.getAttribute("data-hwf"))){S.hwf=a;save();renderHw();return}
@@ -1556,8 +1591,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
 applyTheme();
 if(introDue())introOn=true;
-renderAll();
+buildModel();
 show(location.hash.slice(1)||"accueil");
+scheduleEvents();
 if(introOn)setTimeout(showIntro,0);
 checkServer().then(function(){renderHeader();maybeSync()});
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
