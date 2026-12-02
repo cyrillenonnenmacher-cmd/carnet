@@ -1202,7 +1202,7 @@ function renderVieSco(){
 /* ================= feuilles (sheets) ================= */
 var sheet=document.getElementById("sheet"),ov=document.getElementById("ov"),sheetCtx=null;
 function openSheet(html,ctx){sheet.innerHTML='<div class="grab"></div>'+html;sheet.scrollTop=0;ov.className="ov on";sheet.className="sheet on";sheetCtx=ctx||null}
-function closeSheet(){ov.className="ov";sheet.className="sheet";sheetCtx=null;setTimeout(pump,0)}
+function closeSheet(){stopScanner();ov.className="ov";sheet.className="sheet";sheetCtx=null;setTimeout(pump,0)}
 ov.addEventListener("click",closeSheet);
 function top(title,sub){return '<div class="sh-top"><div style="min-width:0"><h2>'+title+'</h2>'+(sub?'<div class="muted" style="font-size:13px;margin-top:3px">'+sub+'</div>':"")+'</div><button class="x" data-act="close" aria-label="Fermer">'+ICON_X+'</button></div>'}
 function subjOptions(sel){var l=subjectsIn(S.period);if(sel&&l.indexOf(sel)<0)l.push(sel);return l.map(function(s){return '<option value="'+esc(s)+'"'+(s===sel?" selected":"")+'>'+esc(pretty(s))+'</option>'}).join("")}
@@ -1335,6 +1335,44 @@ function loadJsQR(){
 function decodeQR(file,onProgress,point,isCurrent){
   return window.HolocarnetQR.decode(file,loadJsQR,onProgress,point,isCurrent);
 }
+function wireScanner(onStart,onRead){
+  const button=document.getElementById("scan-live"),video=document.getElementById("live-preview"),status=document.getElementById("qrs");
+  let stream=null,version=0,timer,active=false;
+  function stop(){
+    ++version;active=false;clearTimeout(timer);
+    if(stream)stream.getTracks().forEach(track=>track.stop());
+    stream=null;video.srcObject=null;video.hidden=true;button.textContent="Scanner le QR en direct";
+    document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",stop);
+  }
+  function visibility(){if(document.hidden)stop()}
+  button.onclick=async function(){
+    if(active){stop();status.textContent="Caméra fermée.";return}
+    onStart();const current=++version;active=true;button.textContent="Fermer la caméra";status.textContent="Vise les quatre coins du QR.";
+    document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",stop);
+    try{
+      const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:960}},audio:false});
+      if(version!==current){media.getTracks().forEach(track=>track.stop());return}
+      stream=media;video.hidden=false;video.srcObject=media;await video.play();await loadJsQR();
+      const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+      function scan(){
+        if(version!==current)return;
+        if(!sheet.contains(button)||!sheet.classList.contains("on")){stop();return}
+        try{
+          if(video.readyState>=2&&video.videoWidth){
+            const scale=Math.min(1,800/Math.max(video.videoWidth,video.videoHeight));canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
+            ctx.drawImage(video,0,0,canvas.width,canvas.height);const hit=window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:"attemptBoth"});
+            if(hit){let qr;try{qr=JSON.parse(hit.data)}catch(e){}
+              if(qr&&["url","login","jeton"].every(k=>typeof qr[k]==="string"&&qr[k])){stop();onRead(qr);status.textContent="QR reconnu. Saisis les quatre chiffres.";return}
+              status.textContent="Utilise le QR de configuration mobile PRONOTE.";
+            }
+          }
+          timer=setTimeout(scan,300);
+        }catch(e){stop();status.textContent="Lecture interrompue. Choisis une capture ou relance le scan."}
+      }scan();
+    }catch(e){if(version!==current)return;stop();status.textContent="Autorise la caméra dans ton navigateur, ou choisis une capture du QR."}
+  };return stop;
+}
+var stopScanner=function(){};
 function openLogin(){
   if(!SERVER.ok){
     openSheet(top("Connecter Pronote")+'<div class="card"><b>Cette page est la version démo.</b><div class="note" style="margin-top:6px">La connexion à Pronote passe par ton serveur Vercel. Ouvre Holocarnet depuis ton adresse en <b>…vercel.app</b>, puis reviens ici.'+(SERVER.checked?"":" (vérification du serveur en cours…)")+'</div></div><button class="btn ghost" data-act="retry-server">Réessayer</button>');
@@ -1342,19 +1380,20 @@ function openLogin(){
   }
   var qr=null,qrRead=0,selectedFile=null;
   openSheet(top("Connecter Pronote","Sans mot de passe, avec le QR code de l'appli Pronote")+
-    '<ol class="steps"><li>Ouvre Pronote dans Chrome sur Android, ou Safari sur iPhone (via ton ENT), et connecte-toi à ton compte élève.</li><li>Touche l\'icône <b>QR code</b> à côté de ton nom, invente un code à 4 chiffres, valide.</li><li>Fais une <b>capture d\'écran</b> du QR (ou une photo s\'il est sur un ordinateur).</li><li>Reviens ici <b>tout de suite</b> : le QR expire vite.</li></ol>'+
-    '<div class="field"><label>1. L\'image du QR code</label><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><label class="filebtn">Photographier un QR affiché sur un autre écran<input type="file" accept="image/*" capture="environment" id="qrcamera"></label><div id="qrs" role="status"></div><div id="qr-zoom" hidden><p class="note">Touche le centre du carré pour le lire en gros plan.</p><button type="button" id="qr-focus" aria-label="Agrandir la zone du QR" style="display:block;border:0;background:transparent;padding:0;margin:auto;max-width:100%"><img alt="Capture sélectionnée" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto"></button></div></div>'+
+    '<ol class="steps"><li>Sur un ordinateur, ouvre ton Espace Élèves PRONOTE, via ton ENT si nécessaire.</li><li>Clique sur le QR près de ton nom, ou ouvre Mes données → Compte → Code à flasher avec l’application mobile.</li><li>Choisis quatre chiffres et valide. Sur ton téléphone, scanne le QR affiché et saisis les mêmes chiffres.</li><li>Un seul écran ? Choisis une capture du QR avec sa bordure blanche.</li></ol>'+
+    '<div class="field"><label>1. Le QR PRONOTE</label><button class="btn" type="button" id="scan-live">Scanner le QR en direct</button><video id="live-preview" hidden muted playsinline style="width:100%;max-height:40vh"></video><label class="filebtn" id="qrlbl">📷 Choisir dans Photos ou Fichiers<input type="file" accept="image/*" id="qrf"></label><label class="filebtn">Photographier un QR affiché sur un autre écran<input type="file" accept="image/*" capture="environment" id="qrcamera"></label><div id="qrs" role="status"></div><div id="qr-zoom" hidden><p class="note">Touche le centre du carré pour le lire en gros plan.</p><button type="button" id="qr-focus" aria-label="Agrandir la zone du QR" style="display:block;border:0;background:transparent;padding:0;margin:auto;max-width:100%"><img alt="Capture sélectionnée" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto"></button></div></div>'+
     '<div class="field"><label>2. Le code à 4 chiffres choisi dans Pronote</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="one-time-code"></div>'+
     (SERVER.codeRequired?'<div class="field"><label>3. Code d\'accès de ton serveur (celui mis dans Vercel)</label><input id="scode" value="'+esc(S.pro.code||"")+'" autocapitalize="off" autocorrect="off"></div>':"")+
     '<div class="err" id="lerr"></div><button class="btn" id="lgo" disabled>Se connecter</button>'+
     '<div class="note" style="margin:12px 4px 0">Ton mot de passe n\'est jamais demandé. Pronote donne un jeton, gardé uniquement sur ce téléphone. Ton serveur ne stocke rien.</div>');
   var lgo=document.getElementById("lgo"),lerr=document.getElementById("lerr"),pin=document.getElementById("pin");
   function ready(){lgo.disabled=!(qr&&/^\d{4}$/.test(pin.value))}
+  stopScanner=wireScanner(function(){qrRead++;qr=null;lerr.textContent="";ready()},function(data){qr=data;ready()});
   pin.addEventListener("input",ready);
   var status=document.getElementById("qrs"),zoom=document.getElementById("qr-zoom");
   var focus=document.getElementById("qr-focus"),preview=focus.querySelector("img");
   function readFile(point){
-    var reading=++qrRead;qr=null;ready();lerr.textContent="";
+    stopScanner();var reading=++qrRead;qr=null;ready();lerr.textContent="";
     var current=function(){return reading===qrRead&&sheet.contains(lgo)&&sheet.classList.contains("on")};
     status.textContent="Lecture locale du QR…";
     decodeQR(selectedFile,function(step,total){
