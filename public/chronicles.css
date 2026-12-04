@@ -1,0 +1,119 @@
+/* Photographic scenery stays behind opaque, readable school information. */
+#frontier-backdrop{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;background-color:#101512;background-position:center,center top;background-size:100% 100%,contain;background-repeat:no-repeat}
+body.western .app{position:relative;z-index:1}
+body.western{background:#141715;--card:rgba(24,28,25,.96);--card2:#293029}
+body.western #frontier-backdrop{display:block}
+body.western.hasbg #frontier-backdrop{display:none}
+body[data-scene=accueil] #frontier-backdrop{background-image:linear-gradient(180deg,rgba(8,13,12,.12),rgba(8,13,12,.7) 65%,#101512),url(western/village.webp)}
+body[data-scene=notes] #frontier-backdrop{background-image:linear-gradient(180deg,rgba(8,13,12,.18),rgba(8,13,12,.8) 70%),url(western/notes.webp)}
+body[data-scene=edt] #frontier-backdrop{background-image:linear-gradient(180deg,rgba(8,13,12,.15),rgba(8,13,12,.75) 70%),url(western/edt.webp)}
+body[data-scene=devoirs] #frontier-backdrop{background-image:linear-gradient(180deg,rgba(15,9,5,.6),rgba(15,9,5,.85)),url(western/devoirs.webp)}
+body[data-scene=viesco] #frontier-backdrop{background-image:linear-gradient(180deg,rgba(14,10,6,.18),rgba(14,10,6,.85) 70%),url(western/sheriff.webp)}
+body.western .app{padding-top:calc(env(safe-area-inset-top) + 28px)}
+body.western .hd{padding-bottom:68px;min-height:140px;align-items:flex-start;text-shadow:0 2px 8px #000}
+body.western .hd h1{font-size:30px;color:#fff3df}
+body.western .hd small{color:#f1d3a5}
+body.western .hd .sync{color:#e2d4c0}
+body.western .icbtn{background:#242921}
+body.western .west-cover{border-radius:5px}
+.west-cover.rose>img,.west-cover.elias>img{object-position:center 30%}
+body.western .poster{position:relative;background:#e9d4ae url(western/paper.webp) center / 100% 100% no-repeat;border:0;border-radius:2px;color:#302419;padding:30px 24px 27px;margin:20px 0;box-shadow:0 10px 25px #0008;transform:rotate(-.5deg)}
+body.western .poster:before,body.western .poster:after{display:none}
+body.western .poster .pw{font-family:Rye,Georgia,serif;font-size:39px;letter-spacing:.07em;border-bottom:3px double #715638;padding-bottom:7px;line-height:1.2}
+body.western .poster .ps{font:italic 15px Georgia,serif;letter-spacing:.03em;margin:8px 0}
+body.western .poster .pn{font:small-caps bold 23px Georgia,serif;letter-spacing:.06em;margin:12px 0}
+body.western .poster .pl{font:12px "Special Elite",Georgia,serif;opacity:1}
+body.western .poster .pavg{font:bold 57px Georgia,serif;margin-top:6px}
+body.western .poster .pp{font:19px Rye,Georgia,serif;border-top:3px double #715638;padding-top:12px;color:#56371e}
+body.western .poster .pf{color:#493c2c;font-size:11px;line-height:1.5}
+body.western .poster .pc{font-family:Georgia,serif;background:#f2e3c7}
+body.western #v-notes .hero{background:linear-gradient(110deg,#392b20,#1b211d);border:1px solid #b19363;border-radius:4px;box-shadow:inset 0 0 0 4px #1f211b,inset 0 0 0 5px #8b734f;padding:23px}
+body.western #v-notes .hero:before{display:none}
+body.western #v-notes .hero h3{font:13px "Special Elite",Georgia,serif;color:#efd7b0}
+body.western #v-notes .hero .num{font-family:Georgia,serif}
+body.western #v-notes .seg{border-radius:4px;background:#202820}
+body.western #v-notes .seg button.on{border-radius:2px;background:#63442b;color:#fff0d1}
+body.western #notes-list .list{border-radius:3px;border:1px solid #98805b;background:#e9ddc2;color:#33291e}
+body.western #notes-list .item{border-color:#ac967a}
+body.western #notes-list .item:active{background:#d5c3a3}
+body.western #notes-list .ttl{font-family:Georgia,serif;font-size:16px}
+body.western #notes-list .sub{color:#64513b}
+body.western #notes-list .cmp{background:#cabb9e}
+body.western #notes-list .cmp em{background:#211a13}
+body.western #notes-list .pill.good{color:#264e28;background:#cdd7b6}
+body.western #notes-list .pill.mid{color:#6c420c;background:#ebd2a1}
+body.western #notes-list .pill.bad{color:#862e22;background:#efd2be}
+body.western #notes-list .pill.none{color:#5c5140;background:#d9ceb5}
+body.western #v-edt .week .d{border-radius:3px;border-color:#a98b5e;background:#202820}
+body.western #v-edt .week .d.on{background:#e4c99b;color:#302719}
+body.western #v-edt .week .d.on span{color:#5f4e36}
+body.western #v-edt .course .c{border-radius:3px;background:#e9dfc7;color:#2c2a20;box-shadow:3px 3px 0 #372c21}
+body.western #v-edt .course .ci{color:#62513e}
+body.western #v-edt .course .cn{font-family:Georgia,serif;font-weight:bold}
+body.western #v-edt .course .c.off{opacity:.8}
+body.western #v-edt .course .h{color:#f4e3c6;text-shadow:0 2px 3px #000}
+body.western #v-edt .course .h small,body.western #v-edt .pause{color:#e0cdb0}
+body.western #v-edt .tag{color:#493b25;background:#d1c1a3}
+body.western #v-edt .tag.bad{color:#8b2e22;background:#f1cfbb}
+body.western #v-edt .tag.ok{color:#275830;background:#d0ddbe}
+.lore-card{display:block;width:100%;text-align:left;margin:18px 0;padding:18px 20px;border:1px solid #a58b60;background:linear-gradient(120deg,#302b20,#18201c);border-radius:4px;box-shadow:inset 0 0 0 4px #24261e}
+.lore-card b{display:block;font:21px Georgia,serif;margin:8px 0;color:#f7e6c7}
+.lore-card>span:not(.west-kicker){color:#d9c6a6;font-size:13px}
+.lore-card i{display:block;font:italic 13px Georgia,serif;color:#e6c48d;margin-top:12px}
+.story-person{font:22px Georgia,serif;color:#e4c493;margin:22px 0 9px}
+.story-number{font:24px Georgia,serif;color:#d9b978;width:26px;flex:none}
+.story-hint{display:block;font-size:12px;color:#c2b49d;white-space:normal;margin-top:5px;line-height:1.5}
+.story-entry[disabled]{opacity:.65;cursor:default}
+.story-entry .ttl{display:block;white-space:normal}
+.chronicle-scene{position:fixed;inset:0;z-index:75;background:#0c100f;overflow:hidden;color:#f8ecd8}
+.chronicle-portrait{width:100%;height:100%;object-fit:contain;object-position:center;animation:cinema-arrive 1.2s ease-out both}
+.cinema-shade{position:absolute;inset:0;background:linear-gradient(180deg,#05080730 15%,transparent 30%,#050807d9 68%,#050807)}
+.cinema-copy{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 22px);max-height:62%;overflow:auto;max-width:440px;margin:auto}
+.cinema-copy h2{font:28px Georgia,serif;margin:10px 0 15px;line-height:1.15}
+.cinema-line{font:18px/1.6 Georgia,serif;min-height:115px;white-space:pre-line}
+.cinema-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cinema-count{font-size:12px;color:#cfbfa5}
+.cinema-next{padding:13px 19px;border:1px solid #bda06f;border-radius:4px;min-height:48px;background:#22271f}
+.cinema-skip{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);padding:12px 16px;background:#101713ce;border-radius:5px;min-height:44px}
+@keyframes cinema-arrive{from{opacity:0}to{opacity:1}}
+.journal-cover{position:relative;display:block;width:100%;min-height:460px;aspect-ratio:2/3;border-radius:9px;background:#472b18 url(western/devoirs.webp) center / cover no-repeat;border:1px solid #8f6741;box-shadow:0 18px 32px #0009;text-align:center}
+.journal-cover-title{position:absolute;left:19%;right:19%;top:42%;font:italic 32px Georgia,serif;color:#e6c084;text-shadow:1px 2px 1px #321706}
+.journal-cover-sub{position:absolute;left:18%;right:18%;top:54%;font:12px "Special Elite",Georgia,serif;color:#e4c99c}
+.journal-open-label{position:absolute;left:12px;right:12px;bottom:18px;background:#16160fe8;border:1px solid #a48657;border-radius:5px;padding:13px;font-size:12px;color:#efd7b0}
+.journal-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.journal-tools>button{min-height:44px;padding:9px 12px;border:1px solid #8c7453;background:#20251c;border-radius:4px;font-size:13px}
+.journal-date-picker{font-size:11px;flex:1;min-width:125px;color:#edd6b2}
+.journal-date-picker input{display:block;max-width:100%;width:100%;min-height:44px;border:1px solid #8c7453;border-radius:4px;background:#20251c;color:#f3e5cf;padding:8px;font-size:16px}
+.journal-page{position:relative;min-height:390px;color:#332719;background:#f1e4c9;border:1px solid #ad9166;border-left:8px solid #634526;border-radius:3px 10px 10px 3px;box-shadow:inset 12px 0 18px -14px #3c260e,3px 3px 0 #c8b68f,6px 6px 0 #766041,0 18px 30px #0006;padding:20px 12px 10px;transform-origin:left center}
+.journal-page:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0 30px,#b89c722e 30px 31px)}
+.journal-page header{position:relative;text-align:center;border-bottom:3px double #997d55;padding:0 4px 15px}
+.journal-month{font:12px "Special Elite",Georgia,serif;letter-spacing:.06em}
+.journal-page h2{font:italic 29px Georgia,serif;margin:8px 0}
+.journal-page h2 b{font:36px Georgia,serif}
+.journal-caption{font:italic 13px Georgia,serif;color:#6a5335}
+.journal-tasks{position:relative;min-height:210px;padding:8px 0}
+.journal-page .hw{border-color:#c6b18d;padding:15px 2px}
+.journal-page .hw p{font:16px/1.5 Georgia,serif;color:#332719;text-decoration:none}
+.journal-page .hw .s{font:italic bold 15px Georgia,serif;color:#49371e}
+.journal-page .chk{width:30px;height:30px;border-color:#725739;border-radius:3px;margin-right:2px}
+.journal-page .txt{cursor:pointer}
+.journal-page .pend{color:#725020}
+.journal-page .flag{background:#d5c39f;color:#4c3d24}
+.journal-empty{text-align:center;font:italic 18px/1.6 Georgia,serif;padding:44px 12px;color:#665135}
+.journal-finished{font:italic 13px Georgia,serif;text-align:center;color:#48603c}
+.journal-page footer{position:relative;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #b69a70;padding-top:7px;font:12px Georgia,serif}
+.journal-page footer button{min-width:48px;min-height:48px;font-size:24px;color:#50391d}
+.journal-sync{font-size:12px;line-height:1.5;color:#edd9b6;margin:18px 4px 8px}
+.turn-forward{animation:page-forward .32s ease-out}
+.turn-back{animation:page-back .32s ease-out}
+@keyframes page-forward{from{opacity:.45;transform:perspective(900px) rotateY(-12deg)}to{opacity:1;transform:none}}
+@keyframes page-back{from{opacity:.45;transform:perspective(900px) rotateY(12deg)}to{opacity:1;transform:none}}
+.sheriff-welcome{display:flex;align-items:center;gap:13px;background:#241f17ee;border:1px solid #aa8856;padding:16px;border-radius:4px;margin-bottom:16px;position:relative;overflow:hidden}
+.sheriff-star{font-size:42px;color:#dfbb72;text-shadow:1px 2px #70501c}
+.sheriff-welcome p{font:17px Georgia,serif;margin:5px 0}
+.sheriff-stamp{position:absolute;right:8px;top:4px;font:11px "Special Elite",Georgia,serif;color:#c8a071;border:2px solid #a4794a;padding:4px;transform:rotate(12deg);animation:stamp-office .5s ease-out both}
+@keyframes stamp-office{from{opacity:0;transform:scale(1.8) rotate(12deg)}to{opacity:.85;transform:scale(1) rotate(12deg)}}
+body.western #v-viesco .kpi,body.western #v-viesco .list{border-radius:3px;border-color:#a68a5e;background:#25271fee}
+body.western #v-viesco .kpi b{font-family:Georgia,serif}
+@media(min-width:600px){.chronicle-portrait{max-width:600px;display:block;margin:auto}.chronicle-scene{background:radial-gradient(ellipse,#384131,#0c100f)}}
+@media(prefers-reduced-motion:reduce){.chronicle-portrait,.turn-forward,.turn-back,.sheriff-stamp{animation:none!important}}

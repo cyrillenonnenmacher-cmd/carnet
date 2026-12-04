@@ -57,13 +57,11 @@ function makeSession() {
         { id: "H2", name: "Vacances de Noël", startDate: new Date(2026, 11, 19), endDate: new Date(2027, 0, 3) },
       ], nextBusinessDay: addDays(T, 1),
     },
-    user: { name: "MARTIN Léa", resources: [] },
+    user: { name: "MARTIN Léa", resources: [], authorizations: { tabs: [TabLocation.Grades, TabLocation.Timetable, TabLocation.Assignments, TabLocation.Notebook] } },
     userResource: {
       id: "R1", kind: 6, name: "MARTIN Léa", className: "1G3", establishmentName: "Lycée de démonstration",
       tabs: new Map([
         [TabLocation.Grades, { location: 198, periods: [P1, P2, P3], defaultPeriod: P1 }],
-        [TabLocation.Timetable, { location: 16, periods: [] }],
-        [TabLocation.Assignments, { location: 88, periods: [] }],
         [TabLocation.Notebook, { location: 19, periods: [P1, P2, P3], defaultPeriod: P1 }],
         [TabLocation.Menus, { location: 10, periods: [] }],
       ]),
@@ -151,3 +149,4 @@ export async function menus(session, date) {
   const food = (n) => [{ name: n, allergens: [], labels: [] }];
   return { containsLunch: true, containsDinner: false, days: M.map((m, i) => ({ date: addDays(mon, i), lunch: { entry: food(m[0]), main: food(m[1]), side: food(m[2]), dessert: food(m[3]) } })) };
 }
+
